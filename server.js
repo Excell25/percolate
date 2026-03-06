@@ -41,33 +41,10 @@ function broadcastToStaff(payload) {
 global.broadcastToStaff = broadcastToStaff;
 
 // ── Middleware ────────────────────────────────────────────────
-// app.use(cors({ origin: process.env.ALLOWED_ORIGINS?.split(',') || '*' }));
-// app.use(express.json());
-// app.use('/webhooks', express.raw({ type: 'application/json' })); // raw for webhook verification
-const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [
-  'https://serene-vacherin-9dd7cf.netlify.app'
-];
-
-// CORS middleware
-app.use((req, res, next) => {
-  const origin = req.headers.origin;
-  if (allowedOrigins.includes(origin)) {
-    res.header('Access-Control-Allow-Origin', origin);
-  }
-  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
-  res.header('Access-Control-Allow-Credentials', 'true');
-
-  // preflight
-  if (req.method === 'OPTIONS') return res.sendStatus(200);
-  next();
-});
-
-// JSON middleware
+app.use(cors({ origin: process.env.ALLOWED_ORIGINS?.split(',') || '*' }));
 app.use(express.json());
+app.use('/webhooks', express.raw({ type: 'application/json' })); // raw for webhook verification
 
-// Webhook raw parser
-app.use('/webhooks', express.raw({ type: 'application/json' }));
 
 // ── Database ─────────────────────────────────────────────────
 mongoose.connect(process.env.MONGODB_URI, { dbName: 'percolate_cafe',
