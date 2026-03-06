@@ -45,29 +45,29 @@ global.broadcastToStaff = broadcastToStaff;
 // app.use(express.json());
 // app.use('/webhooks', express.raw({ type: 'application/json' })); // raw for webhook verification
 const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [
-  'https://serene-vacherin-9dd7cf.netlify.app' // your frontend
+  'https://serene-vacherin-9dd7cf.netlify.app'
 ];
 
-app.use(cors({
-  origin: function(origin, callback) {
-    // allow requests with no origin like curl/Postman
-    if (!origin) return callback(null, true);
-    if (allowedOrigins.indexOf(origin) === -1) {
-      const msg = `The CORS policy for this site does not allow access from the specified Origin: ${origin}`;
-      return callback(new Error(msg), false);
-    }
-    return callback(null, true);
-  },
-  methods: ['GET','POST','PUT','DELETE','OPTIONS'],
-  credentials: true
-}));
+// CORS middleware
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (allowedOrigins.includes(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+  }
+  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  res.header('Access-Control-Allow-Credentials', 'true');
 
-// allow preflight requests
-app.options('*', cors());
+  // preflight
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});
 
+// JSON middleware
 app.use(express.json());
-app.use('/webhooks', express.raw({ type: 'application/json' }));
 
+// Webhook raw parser
+app.use('/webhooks', express.raw({ type: 'application/json' }));
 
 // ── Database ─────────────────────────────────────────────────
 mongoose.connect(process.env.MONGODB_URI, { dbName: 'percolate_cafe',
