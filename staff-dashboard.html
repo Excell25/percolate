@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Percolate Cafe — Staff Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ══════════════════════════════════════════════
+   PERCOLATE CAFE — STAFF DASHBOARD
+   Design: Crisp white editorial system UI
+   Font: Playfair Display + Plus Jakarta Sans
+══════════════════════════════════════════════ */
+:root {
+  --ink:       #111111;
+  --ink-2:     #444444;
+  --ink-3:     #888888;
+  --ink-4:     #BBBBBB;
+  --white:     #FFFFFF;
+  --off:       #F8F8F6;
+  --off-2:     #F2F2F0;
+  --border:    #E8E8E6;
+  --border-2:  #D4D4D0;
+  --green:     #1A6641;
+  --green-bg:  #EEF8F3;
+  --green-bd:  #B3DEC7;
+  --amber:     #A85C00;
+  --amber-bg:  #FFF8EE;
+  --amber-bd:  #F6C96E;
+  --red:       #C42B2B;
+  --red-bg:    #FFF0F0;
+  --red-bd:    #F5A5A5;
+  --blue:      #1A4FCC;
+  --blue-bg:   #EEF3FF;
+  --blue-bd:   #93C5FD;
+  --purple:    #6D28D9;
+  --purple-bg: #F5F3FF;
+  --r-sm:      7px;
+  --r:         10px;
+  --r-lg:      14px;
+  --r-xl:      20px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.05);
+  --shadow:    0 2px 10px rgba(0,0,0,.07);
+  --shadow-lg: 0 6px 28px rgba(0,0,0,.1);
+  --ff:        'Plus Jakarta Sans', sans-serif;
+  --ffd:       'Playfair Display', serif;
+  --trans:     all .2s cubic-bezier(.4,0,.2,1);
+  --sidebar-w: 224px;
+}
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body { font-family:var(--ff); background:var(--off); color:var(--ink); overflow-x:hidden; }
+button, input, select, textarea { font-family:var(--ff); }
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-thumb { background:var(--border-2); border-radius:4px; }
+
+/* ── LOGIN PAGE ── */
+#loginPage {
+  position:fixed; inset:0; background:var(--white);
+  display:flex; z-index:9999; transition:opacity .4s;
+}
+#loginPage.out { opacity:0; pointer-events:none; }
+.lp-left {
+  flex:1; padding:60px; display:flex; align-items:center;
+  background:var(--off); border-right:1px solid var(--border);
+}
+.lp-hero { max-width:460px; }
+.lp-hero-eyebrow { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--ink-3); margin-bottom:16px; }
+.lp-hero h1 { font-family:var(--ffd); font-size:44px; font-weight:600; line-height:1.1; letter-spacing:-.5px; margin-bottom:16px; }
+.lp-hero p { font-size:15px; color:var(--ink-2); line-height:1.7; margin-bottom:32px; }
+.lp-features { display:flex; flex-direction:column; gap:10px; }
+.lp-feat { display:flex; align-items:center; gap:12px; font-size:13px; color:var(--ink-2); }
+.lp-feat-dot { width:22px; height:22px; border-radius:50%; background:var(--ink); color:var(--white); display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0; }
+.lp-right { width:400px; display:flex; align-items:center; justify-content:center; padding:40px; }
+.lp-form { width:100%; max-width:340px; }
+.lp-form-title { font-family:var(--ffd); font-size:28px; font-weight:600; margin-bottom:4px; }
+.lp-form-sub { font-size:13px; color:var(--ink-3); margin-bottom:32px; }
+.lf { margin-bottom:16px; }
+.lf label { display:block; font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--ink-3); margin-bottom:7px; }
+.lf input { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--r); font-size:14px; color:var(--ink); background:var(--white); outline:none; transition:border-color .2s; }
+.lf input:focus { border-color:var(--ink); }
+.lbtn { width:100%; background:var(--ink); color:var(--white); border:none; border-radius:var(--r); padding:14px; font-size:14px; font-weight:700; cursor:pointer; transition:opacity .2s; margin-top:4px; }
+.lbtn:hover { opacity:.87; }
+.lerr { font-size:12px; color:var(--red); margin-top:10px; min-height:18px; }
+.ldemo { font-size:11px; color:var(--ink-4); margin-top:20px; text-align:center; padding:12px; background:var(--off); border-radius:var(--r); }
+@media(max-width:768px) { .lp-left{display:none} .lp-right{width:100%;padding:32px 24px} }
+
+/* ── SHELL ── */
+.shell { display:flex; min-height:100vh; }
+.hidden { display:none !important; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width:var(--sidebar-w); background:var(--white); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:0; z-index:100;
+  overflow-y:auto;
+}
+.sb-brand { padding:20px 18px; border-bottom:1px solid var(--border); }
+.sb-brand-name { font-family:var(--ffd); font-size:18px; font-weight:600; line-height:1.15; }
+.sb-brand-loc  { font-size:10px; color:var(--ink-3); letter-spacing:.6px; text-transform:uppercase; margin-top:3px; }
+.sb-live { display:inline-flex; align-items:center; gap:5px; margin-top:8px; background:var(--green-bg); border:1px solid var(--green-bd); border-radius:20px; padding:3px 9px; font-size:10px; color:var(--green); font-weight:700; }
+.sb-live-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:livePulse 2s infinite; }
+@keyframes livePulse { 0%,100%{box-shadow:0 0 0 0 rgba(26,102,65,.4)} 60%{box-shadow:0 0 0 5px rgba(26,102,65,0)} }
+
+.sb-nav { padding:12px 10px; flex:1; }
+.sb-section { font-size:9px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--ink-4); padding:12px 10px 5px; }
+.sb-item {
+  display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:var(--r);
+  cursor:pointer; font-size:13px; font-weight:500; color:var(--ink-3);
+  transition:var(--trans); margin-bottom:1px; position:relative;
+}
+.sb-item:hover { background:var(--off); color:var(--ink-2); }
+.sb-item.active { background:var(--ink); color:var(--white); }
+.sb-item-icon { font-size:15px; width:20px; text-align:center; flex-shrink:0; }
+.sb-badge { margin-left:auto; border-radius:20px; font-size:10px; font-weight:800; padding:1px 8px; min-width:18px; text-align:center; background:var(--red); color:var(--white); }
+.sb-badge.amber { background:var(--amber); }
+.sb-badge.green { background:var(--green); }
+.sb-item.active .sb-badge { background:rgba(255,255,255,.25); color:var(--white); }
+
+.sb-bottom { border-top:1px solid var(--border); padding:14px 18px; }
+.sb-user { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.sb-avatar { width:36px; height:36px; border-radius:50%; background:var(--off-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; color:var(--ink-2); flex-shrink:0; }
+.sb-name  { font-size:13px; font-weight:700; }
+.sb-role  { font-size:10px; color:var(--ink-3); letter-spacing:.5px; text-transform:uppercase; margin-top:1px; }
+.sb-logout { width:100%; background:none; border:1px solid var(--border); border-radius:var(--r-sm); padding:8px; font-size:12px; font-weight:600; color:var(--ink-3); cursor:pointer; transition:var(--trans); }
+.sb-logout:hover { border-color:var(--border-2); color:var(--ink); }
+
+/* ── MAIN CONTENT ── */
+.main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+
+/* ── TOPBAR ── */
+.topbar {
+  background:var(--white); border-bottom:1px solid var(--border);
+  padding:0 24px; height:58px; display:flex; align-items:center;
+  justify-content:space-between; position:sticky; top:0; z-index:50;
+}
+.tb-left { display:flex; align-items:center; gap:14px; }
+.tb-title { font-size:16px; font-weight:700; }
+.tb-date  { font-size:12px; color:var(--ink-3); }
+.tb-right { display:flex; align-items:center; gap:14px; }
+.ws-chip { display:flex; align-items:center; gap:6px; background:var(--off); border-radius:20px; padding:5px 12px; font-size:12px; color:var(--ink-3); }
+.ws-chip.live { background:var(--green-bg); color:var(--green); }
+.ws-dot { width:7px; height:7px; border-radius:50%; background:var(--border-2); }
+.ws-dot.live { background:var(--green); animation:livePulse 2s infinite; }
+.tb-clock { font-size:13px; font-weight:600; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.tb-bell { position:relative; width:36px; height:36px; border-radius:50%; border:1px solid var(--border); background:var(--white); display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; transition:var(--trans); }
+.tb-bell:hover { background:var(--off); }
+.tb-bell-badge { position:absolute; top:3px; right:3px; width:9px; height:9px; border-radius:50%; background:var(--red); border:2px solid var(--white); display:none; }
+
+.content { padding:24px; flex:1; }
+
+/* ── PANELS ── */
+.panel { display:none; animation:panelIn .22s ease; }
+.panel.active { display:block; }
+@keyframes panelIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── STAT CARDS ── */
+.stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+.stat-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); padding:20px; position:relative; overflow:hidden; transition:var(--trans); }
+.stat-card:hover { box-shadow:var(--shadow); }
+.stat-card::after { content:attr(data-glyph); position:absolute; right:14px; bottom:10px; font-size:32px; opacity:.07; }
+.sc-eyebrow { font-size:10px; font-weight:700; letter-spacing:.9px; text-transform:uppercase; color:var(--ink-3); margin-bottom:10px; }
+.sc-val { font-family:var(--ffd); font-size:34px; font-weight:600; line-height:1; margin-bottom:4px; }
+.sc-val.green  { color:var(--green); }
+.sc-val.amber  { color:var(--amber); }
+.sc-val.blue   { color:var(--blue);  }
+.sc-val.red    { color:var(--red);   }
+.sc-sub { font-size:11px; color:var(--ink-3); }
+.sc-trend { font-size:11px; font-weight:700; margin-top:7px; }
+.sc-trend.up   { color:var(--green); }
+.sc-trend.down { color:var(--red);   }
+
+/* ── KANBAN ── */
+.kanban { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; align-items:start; }
+.k-col { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; }
+.k-col-head { padding:12px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; }
+.k-col-dot  { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.k-col-title { font-size:11px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; flex:1; }
+.k-col-count { background:var(--off-2); color:var(--ink-3); border-radius:20px; font-size:11px; font-weight:800; padding:2px 9px; }
+.k-col-body { padding:10px; min-height:120px; max-height:62vh; overflow-y:auto; }
+
+/* ORDER CARD */
+.oc { border:1px solid var(--border); border-radius:var(--r); padding:12px; margin-bottom:8px; background:var(--white); transition:box-shadow .18s; position:relative; }
+.oc:hover { box-shadow:var(--shadow); }
+.oc.status-new   { border-left:3px solid var(--blue); }
+.oc.status-prep  { border-left:3px solid var(--amber); }
+.oc.status-ready { border-left:3px solid var(--green); }
+.oc.urgent { animation:urgentPulse 2.2s ease infinite; }
+@keyframes urgentPulse { 0%,100%{border-left-color:var(--red)} 50%{border-left-color:rgba(196,43,43,.25)} }
+.oc-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+.oc-id   { font-size:12px; font-weight:800; }
+.oc-elapsed { font-size:10px; color:var(--ink-3); background:var(--off); border-radius:5px; padding:2px 8px; font-weight:600; }
+.oc-elapsed.warn { background:var(--amber-bg); color:var(--amber); }
+.oc-elapsed.danger { background:var(--red-bg); color:var(--red); }
+.oc-customer { font-size:13px; font-weight:700; margin-bottom:2px; }
+.oc-phone    { font-size:11px; color:var(--ink-3); margin-bottom:7px; }
+.oc-items    { font-size:12px; color:var(--ink-2); line-height:1.6; margin-bottom:8px; }
+.oc-note     { font-size:11px; color:var(--amber); background:var(--amber-bg); border:1px solid var(--amber-bd); border-radius:var(--r-sm); padding:5px 9px; margin-bottom:8px; }
+.oc-foot { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.oc-total  { font-size:14px; font-weight:800; }
+.oc-method { font-size:10px; color:var(--ink-3); background:var(--off); border-radius:20px; padding:2px 8px; font-weight:600; }
+.oc-actions { display:flex; gap:6px; }
+.oc-btn { flex:1; border:none; border-radius:var(--r-sm); padding:9px 8px; font-size:12px; font-weight:700; cursor:pointer; transition:opacity .18s; display:flex; align-items:center; justify-content:center; gap:4px; }
+.oc-btn:hover { opacity:.82; }
+.oc-btn.blue  { background:var(--blue-bg);  color:var(--blue);  }
+.oc-btn.amber { background:var(--amber-bg); color:var(--amber); }
+.oc-btn.green { background:var(--green-bg); color:var(--green); }
+.oc-btn.red   { background:var(--red-bg);   color:var(--red);   }
+.oc-btn.ghost { background:var(--off-2);    color:var(--ink-3); }
+.k-empty { text-align:center; padding:36px 12px; color:var(--ink-4); font-size:12px; }
+.k-empty div { font-size:28px; margin-bottom:8px; opacity:.3; }
+
+/* ── KITCHEN DISPLAY ── */
+.kitchen-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+.kd-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); padding:14px; border-top:3px solid var(--border-2); }
+.kd-card.new  { border-top-color:var(--blue);  }
+.kd-card.prep { border-top-color:var(--amber); }
+.kd-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.kd-id   { font-size:13px; font-weight:800; }
+.kd-time { font-size:11px; padding:2px 8px; border-radius:5px; font-weight:600; }
+.kd-time.ok   { background:var(--off); color:var(--ink-3); }
+.kd-time.warn { background:var(--amber-bg); color:var(--amber); }
+.kd-time.over { background:var(--red-bg); color:var(--red); }
+.kd-items { font-size:12px; line-height:1.9; margin-bottom:8px; }
+.kd-note  { font-size:11px; color:var(--amber); background:var(--amber-bg); border-radius:5px; padding:5px 8px; margin-bottom:10px; }
+.kd-action { width:100%; border:none; border-radius:var(--r-sm); padding:9px; font-size:12px; font-weight:700; cursor:pointer; transition:opacity .2s; }
+.kd-action.blue  { background:var(--blue-bg);  color:var(--blue);  }
+.kd-action.amber { background:var(--amber-bg); color:var(--amber); }
+.kd-action:hover { opacity:.82; }
+
+/* ── REPORT TABS ── */
+.rtabs { display:flex; border-bottom:1px solid var(--border); margin-bottom:24px; }
+.rtab { padding:10px 18px; font-size:13px; font-weight:600; cursor:pointer; color:var(--ink-3); border-bottom:2px solid transparent; margin-bottom:-1px; transition:var(--trans); white-space:nowrap; }
+.rtab:hover { color:var(--ink-2); }
+.rtab.active { color:var(--ink); border-bottom-color:var(--ink); }
+.rpanel { display:none; }
+.rpanel.active { display:block; animation:panelIn .22s ease; }
+
+/* ── CHART CARDS ── */
+.cc { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); padding:20px; }
+.cc-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+.cc-title { font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:var(--ink-3); }
+.cc-action { font-size:12px; color:var(--blue); font-weight:600; cursor:pointer; }
+.cc-action:hover { text-decoration:underline; }
+.chart-box { position:relative; }
+.chart-box.h200 { height:200px; }
+.chart-box.h240 { height:240px; }
+.chart-box.h280 { height:280px; }
+.g2   { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.g3   { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:16px; }
+.g12  { display:grid; grid-template-columns:1.3fr 1fr; gap:16px; margin-bottom:16px; }
+.mb16 { margin-bottom:16px; }
+
+/* RANK LIST */
+.rank-list { display:flex; flex-direction:column; }
+.rank-row  { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--off-2); }
+.rank-row:last-child { border:none; }
+.rank-num  { width:24px; height:24px; border-radius:50%; background:var(--off-2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:var(--ink-3); flex-shrink:0; }
+.rank-num.gold   { background:#fef3c7; color:#92400e; }
+.rank-num.silver { background:#f1f5f9; color:#475569; }
+.rank-info { flex:1; }
+.rank-name { font-size:13px; font-weight:600; margin-bottom:4px; }
+.rank-bar  { height:4px; background:var(--off-2); border-radius:2px; overflow:hidden; }
+.rank-fill { height:100%; background:var(--ink); border-radius:2px; transition:width 1s ease; }
+.rank-sub  { font-size:11px; color:var(--ink-3); margin-top:3px; }
+.rank-rev  { font-size:13px; font-weight:800; color:var(--green); flex-shrink:0; min-width:54px; text-align:right; }
+
+/* DATA TABLE */
+.dt { width:100%; border-collapse:collapse; }
+.dt th { font-size:10px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:var(--ink-3); padding:10px 14px; text-align:left; border-bottom:2px solid var(--border); }
+.dt td { font-size:13px; padding:12px 14px; border-bottom:1px solid var(--off-2); }
+.dt tr:last-child td { border:none; }
+.dt tr:hover td { background:var(--off); }
+.dt td.mono { font-variant-numeric:tabular-nums; }
+.badge { display:inline-flex; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+.badge.green  { background:var(--green-bg); color:var(--green); }
+.badge.amber  { background:var(--amber-bg); color:var(--amber); }
+.badge.red    { background:var(--red-bg);   color:var(--red);   }
+.badge.blue   { background:var(--blue-bg);  color:var(--blue);  }
+.badge.gray   { background:var(--off-2);    color:var(--ink-3); }
+
+/* ── MENU MANAGEMENT ── */
+.mgt-filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+.mgt-filter  { padding:6px 14px; border-radius:20px; border:1.5px solid var(--border); background:var(--white); font-size:12px; font-weight:600; color:var(--ink-3); cursor:pointer; transition:var(--trans); }
+.mgt-filter:hover  { border-color:var(--border-2); color:var(--ink-2); }
+.mgt-filter.active { background:var(--ink); color:var(--white); border-color:var(--ink); }
+.menu-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:12px; }
+.menu-card  { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); padding:14px; transition:var(--trans); }
+.menu-card:hover { box-shadow:var(--shadow); }
+.mc-top   { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+.mc-emoji { font-size:30px; }
+.mc-toggle { position:relative; display:inline-block; width:40px; height:22px; cursor:pointer; }
+.mc-toggle input { opacity:0; width:0; height:0; }
+.mc-slider { position:absolute; inset:0; background:var(--border-2); border-radius:20px; transition:.2s; }
+.mc-slider::before { content:''; position:absolute; width:16px; height:16px; left:3px; bottom:3px; background:var(--white); border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.mc-toggle input:checked + .mc-slider { background:var(--green); }
+.mc-toggle input:checked + .mc-slider::before { transform:translateX(18px); }
+.mc-name  { font-size:14px; font-weight:700; margin-bottom:2px; }
+.mc-cat   { font-size:10px; color:var(--ink-3); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
+.mc-foot  { display:flex; justify-content:space-between; align-items:center; }
+.mc-price { font-size:15px; font-weight:800; }
+.mc-avail { font-size:10px; font-weight:700; padding:3px 8px; border-radius:10px; }
+.mc-avail.on  { background:var(--green-bg); color:var(--green); }
+.mc-avail.off { background:var(--red-bg);   color:var(--red);   }
+
+/* ── STAFF MANAGEMENT ── */
+.staff-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+.staff-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); padding:20px; transition:var(--trans); }
+.staff-card:hover { box-shadow:var(--shadow); }
+.sc-top { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.sc-avtr { width:44px; height:44px; border-radius:50%; background:var(--off-2); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; color:var(--ink-2); flex-shrink:0; }
+.sc-info .sc-sname { font-size:15px; font-weight:700; }
+.sc-info .sc-email { font-size:11px; color:var(--ink-3); margin-top:2px; }
+.sc-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.sc-stat  { background:var(--off); border-radius:var(--r-sm); padding:9px; text-align:center; }
+.sc-stat-val { font-family:var(--ffd); font-size:20px; font-weight:600; }
+.sc-stat-lbl { font-size:10px; color:var(--ink-3); margin-top:2px; }
+.add-card { display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--white); border:1.5px dashed var(--border-2); border-radius:var(--r-lg); padding:24px; cursor:pointer; color:var(--ink-3); font-size:13px; font-weight:600; transition:var(--trans); min-height:180px; gap:8px; text-align:center; }
+.add-card:hover { border-color:var(--ink); color:var(--ink); }
+.add-card-icon { font-size:26px; opacity:.4; }
+
+/* ── NOTIFICATIONS ── */
+.notif-list { display:flex; flex-direction:column; gap:8px; }
+.notif-item { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:14px 16px; display:flex; gap:12px; align-items:flex-start; transition:var(--trans); }
+.notif-item.unread { border-left:3px solid var(--blue); }
+.notif-item.unread-amber { border-left:3px solid var(--amber); }
+.notif-item.unread-red   { border-left:3px solid var(--red);   }
+.notif-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+.notif-body { flex:1; }
+.notif-title { font-size:13px; font-weight:700; margin-bottom:2px; }
+.notif-desc  { font-size:12px; color:var(--ink-3); line-height:1.5; }
+.notif-time  { font-size:10px; color:var(--ink-4); margin-top:5px; }
+
+/* ── MODAL ── */
+.modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.4); backdrop-filter:blur(4px); z-index:500; display:none; align-items:center; justify-content:center; }
+.modal-backdrop.on { display:flex; animation:maskIn .2s ease; }
+@keyframes maskIn { from{opacity:0} to{opacity:1} }
+.modal-box { background:var(--white); border-radius:var(--r-xl); padding:32px; width:100%; max-width:480px; max-height:86vh; overflow-y:auto; animation:modalIn .25s ease; }
+@keyframes modalIn { from{transform:scale(.95);opacity:0} to{transform:scale(1);opacity:1} }
+.modal-title { font-family:var(--ffd); font-size:24px; font-weight:600; margin-bottom:20px; }
+.mf { margin-bottom:14px; }
+.mf label { display:block; font-size:10px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:var(--ink-3); margin-bottom:7px; }
+.mf input,.mf select,.mf textarea { width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:var(--r); font-size:14px; color:var(--ink); background:var(--white); outline:none; transition:border-color .2s; }
+.mf input:focus,.mf select:focus,.mf textarea:focus { border-color:var(--ink); }
+.mf textarea { resize:none; min-height:65px; }
+.modal-actions { display:flex; gap:10px; margin-top:20px; justify-content:flex-end; }
+.m-btn { padding:10px 22px; border-radius:var(--r-sm); font-size:13px; font-weight:700; border:none; cursor:pointer; transition:opacity .2s; }
+.m-btn.primary { background:var(--ink); color:var(--white); }
+.m-btn.ghost   { background:var(--off-2); color:var(--ink-2); }
+.m-btn:hover   { opacity:.85; }
+
+/* ── TOAST ── */
+.toast-stack { position:fixed; top:16px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:7px; pointer-events:none; }
+.t { background:var(--ink); color:var(--white); border-radius:var(--r); padding:11px 16px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:9px; box-shadow:var(--shadow-lg); animation:toastIn .28s ease; pointer-events:all; max-width:290px; }
+.t.green { background:var(--green); }
+.t.red   { background:var(--red);   }
+.t.amber { background:var(--amber); }
+.t.out   { animation:toastOut .28s ease forwards; }
+@keyframes toastIn  { from{transform:translateX(50px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes toastOut { to{transform:translateX(50px);opacity:0} }
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px) {
+  :root { --sidebar-w:0px; }
+  .sidebar { transform:translateX(-224px); }
+  .main { margin-left:0; }
+  .stat-grid { grid-template-columns:1fr 1fr; }
+  .kanban { grid-template-columns:1fr; }
+  .g2,.g3,.g12 { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST STACK -->
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginPage">
+  <div class="lp-left">
+    <div class="lp-hero">
+      <div class="lp-hero-eyebrow">Percolate Cafe · District Court Metro</div>
+      <h1>Staff Operations<br/>Dashboard</h1>
+      <p>Real-time order management, live kitchen display, advanced analytics, and complete control over your cafe operations — all in one place.</p>
+      <div class="lp-features">
+        <div class="lp-feat"><span class="lp-feat-dot">1</span>Live Kanban board with WebSocket updates</div>
+        <div class="lp-feat"><span class="lp-feat-dot">2</span>Kitchen display with per-item tracking</div>
+        <div class="lp-feat"><span class="lp-feat-dot">3</span>Revenue & performance analytics</div>
+        <div class="lp-feat"><span class="lp-feat-dot">4</span>Menu availability management</div>
+        <div class="lp-feat"><span class="lp-feat-dot">5</span>Staff management & role-based access</div>
+      </div>
+    </div>
+  </div>
+  <div class="lp-right">
+    <div class="lp-form">
+      <div class="lp-form-title">Welcome back</div>
+      <div class="lp-form-sub">Sign in to your staff account</div>
+      <div class="lf"><label>Email</label><input type="email" id="lEmail" placeholder="staff@percolate.cafe" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <div class="lf"><label>Password</label><input type="password" id="lPw" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="lbtn" onclick="doLogin()">Sign In →</button>
+      <div class="lerr" id="lErr"></div>
+      <div class="ldemo">Demo: <strong>admin@percolate.cafe</strong> / any password</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHELL ══ -->
+<div class="shell hidden" id="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-name">Percolate Cafe</div>
+      <div class="sb-brand-loc">District Court Metro</div>
+      <div class="sb-live"><span class="sb-live-dot"></span><span id="sbLiveLabel">Live</span></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">Operations</div>
+      <div class="sb-item active" id="sbi-orders"      onclick="showPanel('orders')">      <span class="sb-item-icon">📋</span> Live Orders      <span class="sb-badge amber" id="badgeOrders">0</span></div>
+      <div class="sb-item"        id="sbi-kitchen"     onclick="showPanel('kitchen')">     <span class="sb-item-icon">🔥</span> Kitchen Display  </div>
+      <div class="sb-section">Analytics</div>
+      <div class="sb-item"        id="sbi-reports"     onclick="showPanel('reports')">     <span class="sb-item-icon">📊</span> Reports          </div>
+      <div class="sb-item"        id="sbi-sales"       onclick="showPanel('sales')">       <span class="sb-item-icon">💰</span> Sales            </div>
+      <div class="sb-section">Management</div>
+      <div class="sb-item"        id="sbi-menu"        onclick="showPanel('menu')">        <span class="sb-item-icon">🍽️</span> Menu             </div>
+      <div class="sb-item"        id="sbi-staff"       onclick="showPanel('staff')">       <span class="sb-item-icon">👥</span> Staff            </div>
+      <div class="sb-item"        id="sbi-alerts"      onclick="showPanel('alerts')">      <span class="sb-item-icon">🔔</span> Alerts           <span class="sb-badge" id="badgeAlerts" style="display:none">0</span></div>
+      <div class="sb-item"        id="sbi-history"     onclick="showPanel('history')">     <span class="sb-item-icon">📁</span> Order History    </div>
+    </nav>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sbAvatar">A</div>
+        <div><div class="sb-name" id="sbName">Staff</div><div class="sb-role" id="sbRole">Staff</div></div>
+      </div>
+      <button class="sb-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-title" id="tbTitle">Live Orders</div>
+        <div class="tb-date" id="tbDate"></div>
+      </div>
+      <div class="tb-right">
+        <div class="ws-chip" id="wsChip"><span class="ws-dot" id="wsDot"></span><span id="wsLabel">Connecting</span></div>
+        <div class="tb-clock" id="tbClock"></div>
+        <button class="tb-bell" onclick="showPanel('alerts')" aria-label="Notifications">
+          🔔 <span class="tb-bell-badge" id="bellBadge"></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ══ PANEL: LIVE ORDERS ══ -->
+      <div class="panel active" id="panel-orders">
+        <div class="stat-grid" id="orderStats"></div>
+        <div class="kanban" id="kanbanBoard"></div>
+      </div>
+
+      <!-- ══ PANEL: KITCHEN ══ -->
+      <div class="panel" id="panel-kitchen">
+        <div class="cc mb16">
+          <div class="cc-head">
+            <span class="cc-title">Kitchen Display — Active Items</span>
+            <span style="font-size:12px;color:var(--ink-3)" id="kitchenTime"></span>
+          </div>
+          <div class="kitchen-grid" id="kitchenGrid"></div>
+        </div>
+      </div>
+
+      <!-- ══ PANEL: REPORTS ══ -->
+      <div class="panel" id="panel-reports">
+        <div class="rtabs">
+          <div class="rtab active" onclick="switchRTab('daily',this)">Daily Overview</div>
+          <div class="rtab" onclick="switchRTab('hourly',this)">Hourly Breakdown</div>
+          <div class="rtab" onclick="switchRTab('items',this)">Item Performance</div>
+          <div class="rtab" onclick="switchRTab('categories',this)">Category Split</div>
+          <div class="rtab" onclick="switchRTab('perf',this)">Staff Performance</div>
+        </div>
+
+        <!-- Daily -->
+        <div class="rpanel active" id="rp-daily">
+          <div class="stat-grid" id="dailyStatGrid"></div>
+          <div class="g2">
+            <div class="cc"><div class="cc-head"><span class="cc-title">Orders by Hour (Today)</span></div><div class="chart-box h200"><canvas id="ch-hourOrders"></canvas></div></div>
+            <div class="cc"><div class="cc-head"><span class="cc-title">Prep Time Distribution</span></div><div class="chart-box h200"><canvas id="ch-prepDist"></canvas></div></div>
+          </div>
+          <div class="g2">
+            <div class="cc"><div class="cc-head"><span class="cc-title">Payment Methods</span></div><div class="chart-box h200"><canvas id="ch-payMethods"></canvas></div></div>
+            <div class="cc"><div class="cc-head"><span class="cc-title">Order Status Breakdown</span></div><div class="chart-box h200"><canvas id="ch-statusBreak"></canvas></div></div>
+          </div>
+        </div>
+
+        <!-- Hourly -->
+        <div class="rpanel" id="rp-hourly">
+          <div class="cc mb16"><div class="cc-head"><span class="cc-title">Revenue by Hour (Today)</span></div><div class="chart-box h280"><canvas id="ch-hourRevenue"></canvas></div></div>
+          <div class="cc"><div class="cc-head"><span class="cc-title">Order Volume by Hour</span></div><div class="chart-box h200"><canvas id="ch-hourVolume"></canvas></div></div>
+        </div>
+
+        <!-- Items -->
+        <div class="rpanel" id="rp-items">
+          <div class="g12">
+            <div class="cc"><div class="cc-head"><span class="cc-title">Top Performing Items</span></div><div class="rank-list" id="itemRanks"></div></div>
+            <div class="cc"><div class="cc-head"><span class="cc-title">Item Revenue Share</span></div><div class="chart-box h280"><canvas id="ch-itemRevShare"></canvas></div></div>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="rpanel" id="rp-categories">
+          <div class="g2">
+            <div class="cc"><div class="cc-head"><span class="cc-title">Revenue by Category</span></div><div class="chart-box h240"><canvas id="ch-catRevenue"></canvas></div></div>
+            <div class="cc"><div class="cc-head"><span class="cc-title">Orders by Category</span></div><div class="chart-box h240"><canvas id="ch-catOrders"></canvas></div></div>
+          </div>
+        </div>
+
+        <!-- Staff Performance -->
+        <div class="rpanel" id="rp-perf">
+          <div class="cc"><div class="cc-head"><span class="cc-title">Staff Performance This Week</span></div><div class="chart-box h240 mb16"><canvas id="ch-staffPerf"></canvas></div>
+          <div class="rank-list" id="staffPerfList"></div></div>
+        </div>
+      </div>
+
+      <!-- ══ PANEL: SALES ══ -->
+      <div class="panel" id="panel-sales">
+        <div class="stat-grid" id="salesStatGrid"></div>
+        <div class="cc mb16">
+          <div class="cc-head">
+            <span class="cc-title">7-Day Revenue Trend</span>
+            <span class="cc-action" onclick="exportCSV()">Export CSV ↓</span>
+          </div>
+          <div class="chart-box h280"><canvas id="ch-weekTrend"></canvas></div>
+        </div>
+        <div class="cc mb16">
+          <div class="cc-head"><span class="cc-title">30-Day Daily Revenue</span></div>
+          <div class="chart-box h200"><canvas id="ch-month"></canvas></div>
+        </div>
+        <div class="cc">
+          <div class="cc-head"><span class="cc-title">Recent Transactions</span><span class="cc-action" onclick="exportTxCSV()">Export ↓</span></div>
+          <div style="overflow-x:auto">
+            <table class="dt">
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Amount</th><th>Payment</th><th>Status</th><th>Time</th></tr></thead>
+              <tbody id="txBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PANEL: MENU ══ -->
+      <div class="panel" id="panel-menu">
+        <div class="cc">
+          <div class="cc-head">
+            <span class="cc-title">Menu Items</span>
+            <button onclick="openAddItemModal()" style="background:var(--ink);color:var(--white);border:none;border-radius:var(--r-sm);padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer">+ Add Item</button>
+          </div>
+          <div class="mgt-filters" id="mgtFilters"></div>
+          <div class="menu-cards" id="menuCards"></div>
+        </div>
+      </div>
+
+      <!-- ══ PANEL: STAFF ══ -->
+      <div class="panel" id="panel-staff">
+        <div class="cc">
+          <div class="cc-head">
+            <span class="cc-title">Team Members</span>
+            <button onclick="openAddStaffModal()" style="background:var(--ink);color:var(--white);border:none;border-radius:var(--r-sm);padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer">+ Add Member</button>
+          </div>
+          <div class="staff-cards" id="staffCards"></div>
+        </div>
+      </div>
+
+      <!-- ══ PANEL: ALERTS ══ -->
+      <div class="panel" id="panel-alerts">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <span style="font-size:15px;font-weight:700">Notifications & Alerts</span>
+          <button onclick="clearAlerts()" style="background:none;border:1px solid var(--border);border-radius:var(--r-sm);padding:7px 14px;font-size:12px;color:var(--ink-3);cursor:pointer">Clear All</button>
+        </div>
+        <div class="notif-list" id="notifList"></div>
+      </div>
+
+      <!-- ══ PANEL: ORDER HISTORY ══ -->
+      <div class="panel" id="panel-history">
+        <div class="cc">
+          <div class="cc-head">
+            <span class="cc-title">All Orders Today</span>
+            <span class="cc-action" onclick="exportOrdersCSV()">Export ↓</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="dt">
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Amount</th><th>Payment</th><th>Prep Time</th><th>Status</th><th>Time</th></tr></thead>
+              <tbody id="histBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   PERCOLATE CAFE — STAFF DASHBOARD JAVASCRIPT
+═══════════════════════════════════════════════════ */
+const API    = 'https://your-api.onrender.com/api';
+const WS_URL = 'wss://your-api.onrender.com';
+
+/* ─── MOCK DATA ────────────────────────────────────── */
+const MOCK_ORDERS = [
+  { orderId:'PC-20240603-0024', customer:{name:'Arjun Sharma',phone:'9876543210'}, items:[{name:'Cappuccino',quantity:2},{name:'Veg Burger',quantity:1}], totalAmount:250, status:'paid', timeline:{orderedAt:new Date(Date.now()-6*60000)}, payment:{method:'phonepe'}, note:'Extra sugar please' },
+  { orderId:'PC-20240603-0023', customer:{name:'Priya Mehta',phone:'9123456789'}, items:[{name:'Cold Brew',quantity:1},{name:'Paneer Wrap',quantity:2}], totalAmount:320, status:'under_preparation', timeline:{orderedAt:new Date(Date.now()-18*60000),prepStartAt:new Date(Date.now()-12*60000)}, payment:{method:'phonepe'}, note:'' },
+  { orderId:'PC-20240603-0022', customer:{name:'Rohit Kumar',phone:'9988776655'}, items:[{name:'Masala Chai',quantity:3}], totalAmount:90, status:'ready', timeline:{orderedAt:new Date(Date.now()-28*60000)}, payment:{method:'cash'}, note:'' },
+  { orderId:'PC-20240603-0021', customer:{name:'Sneha Iyer',phone:'9871234567'}, items:[{name:'Mocha',quantity:1},{name:'Grilled Paneer Sandwich',quantity:1}], totalAmount:190, status:'paid', timeline:{orderedAt:new Date(Date.now()-4*60000)}, payment:{method:'phonepe'}, note:'Less sweet' },
+  { orderId:'PC-20240603-0020', customer:{name:'Karan Patel',phone:'9765432100'}, items:[{name:'Frappuccino',quantity:2},{name:'Egg Burger',quantity:1}], totalAmount:365, status:'under_preparation', timeline:{orderedAt:new Date(Date.now()-22*60000),prepStartAt:new Date(Date.now()-15*60000)}, payment:{method:'phonepe'}, note:'' },
+];
+
+const MOCK_MENU = [
+  {id:'hc1',name:'Espresso',cat:'hot_coffee',emoji:'☕',price:60,available:true},
+  {id:'hc2',name:'Cappuccino',cat:'hot_coffee',emoji:'☕',price:80,available:true},
+  {id:'hc3',name:'Café Latte',cat:'hot_coffee',emoji:'☕',price:90,available:true},
+  {id:'hc4',name:'Americano',cat:'hot_coffee',emoji:'☕',price:70,available:false},
+  {id:'hc5',name:'Mocha',cat:'hot_coffee',emoji:'☕',price:100,available:true},
+  {id:'hc6',name:'Flat White',cat:'hot_coffee',emoji:'☕',price:95,available:true},
+  {id:'cc1',name:'Cold Brew',cat:'cold_coffee',emoji:'🧊',price:120,available:true},
+  {id:'cc2',name:'Iced Latte',cat:'cold_coffee',emoji:'🧊',price:110,available:true},
+  {id:'cc3',name:'Frappuccino',cat:'cold_coffee',emoji:'🧋',price:130,available:true},
+  {id:'cc4',name:'Dalgona',cat:'cold_coffee',emoji:'🧋',price:115,available:false},
+  {id:'t1',name:'Masala Chai',cat:'tea',emoji:'🍵',price:30,available:true},
+  {id:'t2',name:'Green Tea',cat:'tea',emoji:'🍵',price:40,available:true},
+  {id:'t3',name:'Lemon Tea',cat:'tea',emoji:'🍵',price:35,available:true},
+  {id:'b1',name:'Veg Burger',cat:'burger',emoji:'🍔',price:90,available:true},
+  {id:'b2',name:'Chicken Burger',cat:'burger',emoji:'🍔',price:110,available:true},
+  {id:'b3',name:'Paneer Tikka Burger',cat:'burger',emoji:'🍔',price:105,available:true},
+  {id:'w1',name:'Paneer Wrap',cat:'wrap',emoji:'🌯',price:100,available:true},
+  {id:'w2',name:'Chicken Wrap',cat:'wrap',emoji:'🌯',price:120,available:true},
+  {id:'s1',name:'Veg Sandwich',cat:'sandwich',emoji:'🥪',price:70,available:true},
+  {id:'s2',name:'Grilled Paneer',cat:'sandwich',emoji:'🥪',price:90,available:true},
+];
+
+const MOCK_STAFF = [
+  {name:'Anita Desai',  email:'anita@percolate.cafe',  role:'Admin', ordersToday:28, avgPrep:7.2, totalRevenue:18640},
+  {name:'Ravi Nair',    email:'ravi@percolate.cafe',   role:'Staff', ordersToday:19, avgPrep:9.8, totalRevenue:10920},
+  {name:'Deepa Singh',  email:'deepa@percolate.cafe',  role:'Staff', ordersToday:22, avgPrep:8.5, totalRevenue:13800},
+];
+
+/* ─── STATE ────────────────────────────────────────── */
+let token        = localStorage.getItem('pc_staff_token');
+let me           = JSON.parse(localStorage.getItem('pc_staff_me') || '{}');
+let ws           = null;
+let liveOrders   = [...MOCK_ORDERS];
+let menuItems    = [...MOCK_MENU];
+let staffList    = [...MOCK_STAFF];
+let alerts       = [];
+let charts       = {};
+let menuFilter   = 'all';
+let orderHistory = generateFakeHistory();
+let tickInterval = null;
+
+/* ─── AUTH ─────────────────────────────────────────── */
+function doLogin() {
+  const email = document.getElementById('lEmail').value.trim();
+  const pw    = document.getElementById('lPw').value;
+  if (!email || !pw) { document.getElementById('lErr').textContent = 'Please fill in all fields.'; return; }
+
+  // Demo mode — accept any @percolate.cafe address
+  if (email.endsWith('@percolate.cafe') || email === 'demo') {
+    token = 'demo_token';
+    me    = { name: email.split('@')[0].replace(/\b\w/g, c => c.toUpperCase()), role: email.startsWith('admin') ? 'Admin' : 'Staff', email };
+    localStorage.setItem('pc_staff_token', token);
+    localStorage.setItem('pc_staff_me', JSON.stringify(me));
+    boot();
+    return;
+  }
+
+  fetch(`${API}/staff/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password:pw}) })
+    .then(r => r.json())
+    .then(d => {
+      if (!d.token) throw new Error(d.error || 'Login failed');
+      token = d.token; me = d.staff;
+      localStorage.setItem('pc_staff_token', token);
+      localStorage.setItem('pc_staff_me', JSON.stringify(me));
+      boot();
+    })
+    .catch(e => { document.getElementById('lErr').textContent = e.message; });
+}
+
+function doLogout() { localStorage.clear(); location.reload(); }
+
+function boot() {
+  document.getElementById('loginPage').classList.add('out');
+  document.getElementById('shell').classList.remove('hidden');
+  document.getElementById('sbAvatar').textContent = (me.name || 'S')[0].toUpperCase();
+  document.getElementById('sbName').textContent   = me.name  || 'Staff';
+  document.getElementById('sbRole').textContent   = (me.role || 'Staff').toUpperCase();
+
+  connectWS();
+  renderAllOrders();
+  renderMenuPanel();
+  renderStaffPanel();
+  renderNotifications();
+  renderReports();
+  renderSales();
+  renderHistory();
+  buildOrderStats();
+
+  tickInterval = setInterval(tick, 1000);
+  tick();
+  updateTopDate();
+
+  // Simulate incoming order after 4s
+  setTimeout(() => {
+    const newOrder = {
+      orderId:'PC-20240603-0025',
+      customer:{name:'Meera Nair',phone:'9876501234'},
+      items:[{name:'Hazelnut Latte',quantity:1},{name:'Falafel Wrap',quantity:1}],
+      totalAmount:215, status:'paid',
+      timeline:{orderedAt:new Date()},
+      payment:{method:'phonepe'}, note:''
+    };
+    liveOrders.unshift(newOrder);
+    renderAllOrders();
+    buildOrderStats();
+    addAlert('🔔 New order #PC-20240603-0025 received — ₹215', 'blue', 'New order from Meera Nair: Hazelnut Latte × Falafel Wrap');
+    showToast('New order: #PC-20240603-0025', '');
+  }, 4000);
+}
+
+/* ─── WEBSOCKET ─────────────────────────────────────── */
+function connectWS() {
+  try {
+    ws = new WebSocket(`${WS_URL}?token=${token}`);
+    ws.onopen  = () => setWSState(true);
+    ws.onclose = () => { setWSState(false); setTimeout(connectWS, 4000); };
+    ws.onmessage = ({ data }) => {
+      const msg = JSON.parse(data);
+      if (msg.type === 'new_order') {
+        addAlert(`🔔 New order #${msg.orderId}`, 'blue', `Amount: ₹${msg.amount || '—'}`);
+        showToast(`New order: #${msg.orderId}`, '');
+        fetchOrders();
+      }
+      if (msg.type === 'order_updated') fetchOrders();
+    };
+  } catch { setWSState(false); setTimeout(connectWS, 4000); }
+}
+
+function setWSState(live) {
+  document.getElementById('wsDot').className      = `ws-dot${live ? ' live' : ''}`;
+  document.getElementById('wsChip').className     = `ws-chip${live ? ' live' : ''}`;
+  document.getElementById('wsLabel').textContent  = live ? 'Live' : 'Reconnecting…';
+  document.getElementById('sbLiveLabel').textContent = live ? 'Live' : 'Offline';
+}
+
+/* ─── ORDERS ────────────────────────────────────────── */
+async function fetchOrders() {
+  try {
+    const res = await fetch(`${API}/staff/orders`, { headers:{ Authorization:`Bearer ${token}` } });
+    if (res.ok) liveOrders = await res.json();
+  } catch { /* keep mock */ }
+  renderAllOrders(); buildOrderStats();
+}
+
+function renderAllOrders() {
+  const grp = {
+    new:   liveOrders.filter(o => o.status === 'paid'),
+    prep:  liveOrders.filter(o => o.status === 'under_preparation'),
+    ready: liveOrders.filter(o => o.status === 'ready'),
+  };
+  const colDefs = [
+    { key:'new',   dot:'var(--blue)',  title:'New Orders',        action:'start_prep', btnLabel:'▶ Start Prep', btnClass:'blue'  },
+    { key:'prep',  dot:'var(--amber)', title:'In Preparation',    action:'ready',      btnLabel:'✓ Mark Ready', btnClass:'amber' },
+    { key:'ready', dot:'var(--green)', title:'Ready for Pickup',  action:'complete',   btnLabel:'✅ Complete',  btnClass:'green' },
+  ];
+
+  document.getElementById('badgeOrders').textContent = grp.new.length + grp.prep.length;
+  document.getElementById('kanbanBoard').innerHTML = colDefs.map(col => `
+    <div class="k-col">
+      <div class="k-col-head">
+        <span class="k-col-dot" style="background:${col.dot}"></span>
+        <span class="k-col-title">${col.title}</span>
+        <span class="k-col-count">${grp[col.key].length}</span>
+      </div>
+      <div class="k-col-body">
+        ${grp[col.key].length
+          ? grp[col.key].map(o => renderOrderCard(o, col.action, col.btnLabel, col.btnClass)).join('')
+          : `<div class="k-empty"><div>·</div>All clear</div>`}
+      </div>
+    </div>`
+  ).join('');
+
+  renderKitchenDisplay();
+}
+
+function renderOrderCard(o, action, btnLabel, btnClass) {
+  const mins = Math.round((Date.now() - new Date(o.timeline.orderedAt)) / 60000);
+  const elapsedClass = mins > 25 ? 'danger' : mins > 15 ? 'warn' : '';
+  const isUrgent = mins > 25 && action !== 'complete';
+  const items = o.items.map(i => `${i.name} ×${i.quantity}`).join(', ');
+  return `
+  <div class="oc status-${action==='start_prep'?'new':action==='ready'?'prep':'ready'} ${isUrgent?'urgent':''}">
+    <div class="oc-head">
+      <span class="oc-id">#${o.orderId.split('-').pop()}</span>
+      <span class="oc-elapsed ${elapsedClass}">${mins}m ago</span>
+    </div>
+    <div class="oc-customer">${o.customer.name}</div>
+    <div class="oc-phone">📱 ${o.customer.phone}</div>
+    <div class="oc-items">${items}</div>
+    ${o.note ? `<div class="oc-note">📝 ${o.note}</div>` : ''}
+    <div class="oc-foot">
+      <span class="oc-total">₹${o.totalAmount}</span>
+      <span class="oc-method">${o.payment.method === 'phonepe' ? '📱 UPI' : '💵 Cash'}</span>
+    </div>
+    <div class="oc-actions">
+      <button class="oc-btn ${btnClass}" onclick="doAction('${o.orderId}','${action}')">${btnLabel}</button>
+      ${action === 'start_prep' ? `<button class="oc-btn red" onclick="cancelOrder('${o.orderId}')">✗ Cancel</button>` : ''}
+      <button class="oc-btn ghost" onclick="printOrder('${o.orderId}')">🖨️</button>
+    </div>
+  </div>`;
+}
+
+async function doAction(orderId, action) {
+  const idx = liveOrders.findIndex(o => o.orderId === orderId);
+  if (idx < 0) return;
+  const statusMap = { start_prep:'under_preparation', ready:'ready', complete:'completed' };
+  liveOrders[idx].status = statusMap[action];
+  if (action === 'start_prep') liveOrders[idx].timeline.prepStartAt = new Date();
+  if (action === 'ready')      liveOrders[idx].timeline.readyAt     = new Date();
+  if (action === 'complete')   {
+    const done = liveOrders.splice(idx, 1)[0];
+    done.timeline.completedAt = new Date();
+    orderHistory.unshift(done);
+    showToast(`Order #${orderId.split('-').pop()} completed! ✅`, 'green');
+  } else {
+    const label = { under_preparation:'In Preparation', ready:'Ready for Pickup' }[liveOrders[idx].status];
+    showToast(`Order → ${label}`, '');
+  }
+  renderAllOrders(); buildOrderStats();
+  // Actual API call
+  fetch(`${API}/staff/orders/${orderId}/status`, {
+    method:'PATCH', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`},
+    body:JSON.stringify({action})
+  }).catch(() => {});
+}
+
+async function cancelOrder(orderId) {
+  if (!confirm(`Cancel order #${orderId.split('-').pop()}? This cannot be undone.`)) return;
+  const idx = liveOrders.findIndex(o => o.orderId === orderId);
+  if (idx >= 0) {
+    liveOrders[idx].status = 'cancelled';
+    const done = liveOrders.splice(idx, 1)[0];
+    orderHistory.unshift(done);
+    renderAllOrders(); buildOrderStats();
+    showToast(`Order cancelled`, 'red');
+    addAlert(`❌ Order #${orderId.split('-').pop()} cancelled`, 'red', '');
+  }
+}
+
+function printOrder(orderId) {
+  showToast('Printing order slip…', '');
+}
+
+function buildOrderStats() {
+  const newC   = liveOrders.filter(o => o.status==='paid').length;
+  const prepC  = liveOrders.filter(o => o.status==='under_preparation').length;
+  const readyC = liveOrders.filter(o => o.status==='ready').length;
+  const doneC  = orderHistory.filter(o => o.status==='completed').length;
+  const revenue = orderHistory.filter(o=>o.status==='completed').reduce((s,o)=>s+o.totalAmount,0) + 4820;
+  document.getElementById('orderStats').innerHTML = `
+    <div class="stat-card" data-glyph="🆕"><div class="sc-eyebrow">New Orders</div><div class="sc-val amber">${newC}</div><div class="sc-sub">Awaiting prep start</div></div>
+    <div class="stat-card" data-glyph="🔥"><div class="sc-eyebrow">In Preparation</div><div class="sc-val">${prepC}</div><div class="sc-sub">Currently being made</div></div>
+    <div class="stat-card" data-glyph="✅"><div class="sc-eyebrow">Ready / Pickup</div><div class="sc-val blue">${readyC}</div><div class="sc-sub">Waiting for customer</div></div>
+    <div class="stat-card" data-glyph="💰"><div class="sc-eyebrow">Today's Revenue</div><div class="sc-val green">₹${revenue.toLocaleString('en-IN')}</div><div class="sc-sub sc-trend up">↑ 12% vs yesterday</div></div>`;
+}
+
+/* ─── KITCHEN DISPLAY ──────────────────────────────── */
+function renderKitchenDisplay() {
+  const active = liveOrders.filter(o => ['paid','under_preparation'].includes(o.status));
+  const now = new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+  document.getElementById('kitchenTime').textContent = now;
+  document.getElementById('kitchenGrid').innerHTML = active.length
+    ? active.map(o => {
+        const mins = Math.round((Date.now() - new Date(o.timeline.orderedAt))/60000);
+        const tc = mins > 20 ? 'over' : mins > 12 ? 'warn' : 'ok';
+        const isPaid = o.status === 'paid';
+        return `<div class="kd-card ${isPaid?'new':'prep'}">
+          <div class="kd-head"><span class="kd-id">#${o.orderId.split('-').pop()}</span><span class="kd-time ${tc}">${mins}m</span></div>
+          <div class="kd-items">${o.items.map(i=>`<div>• <strong>${i.quantity}×</strong> ${i.name}</div>`).join('')}</div>
+          ${o.note ? `<div class="kd-note">📝 ${o.note}</div>` : ''}
+          <button class="kd-action ${isPaid?'blue':'amber'}" onclick="doAction('${o.orderId}','${isPaid?'start_prep':'ready'}')">
+            ${isPaid ? '▶ Start Preparation' : '✓ Mark Ready'}
+          </button>
+        </div>`;
+      }).join('')
+    : `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--ink-4)"><div style="font-size:36px;margin-bottom:10px">🎉</div>Kitchen is clear!</div>`;
+}
+
+/* ─── REPORTS ───────────────────────────────────────── */
+const PALETTE = ['#111111','#555555','#888888','#AAAAAA','#CCCCCC','#DDDDDD'];
+
+function renderReports() { loadDailyReport(); }
+
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function loadDailyReport() {
+  document.getElementById('dailyStatGrid').innerHTML = `
+    <div class="stat-card" data-glyph="📦"><div class="sc-eyebrow">Total Orders</div><div class="sc-val">54</div><div class="sc-trend up">↑ 14% vs yesterday</div></div>
+    <div class="stat-card" data-glyph="✅"><div class="sc-eyebrow">Completed</div><div class="sc-val green">51</div><div class="sc-sub">3 cancelled</div></div>
+    <div class="stat-card" data-glyph="⏱"><div class="sc-eyebrow">Avg Prep Time</div><div class="sc-val">8.4m</div><div class="sc-trend up">↓ 1.2m faster</div></div>
+    <div class="stat-card" data-glyph="⭐"><div class="sc-eyebrow">Completion Rate</div><div class="sc-val blue">94%</div><div class="sc-sub">Industry avg: 90%</div></div>`;
+
+  destroyChart('ch-hourOrders');
+  charts['ch-hourOrders'] = new Chart(document.getElementById('ch-hourOrders'), {
+    type:'bar', data:{ labels:['7','8','9','10','11','12','13','14','15','16','17','18'],
+      datasets:[{label:'Orders', data:[2,8,14,11,7,9,13,16,11,8,5,3], backgroundColor:'#111', borderRadius:5}] },
+    options:opts(false)
+  });
+
+  destroyChart('ch-prepDist');
+  charts['ch-prepDist'] = new Chart(document.getElementById('ch-prepDist'), {
+    type:'doughnut',
+    data:{ labels:['< 5 min','5–10 min','10–15 min','> 15 min'],
+      datasets:[{data:[6,28,14,6], backgroundColor:['#111','#555','#AAA','#DC2626'], borderWidth:0}] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{font:{size:11},color:'#666',boxWidth:12} } } }
+  });
+
+  destroyChart('ch-payMethods');
+  charts['ch-payMethods'] = new Chart(document.getElementById('ch-payMethods'), {
+    type:'doughnut',
+    data:{ labels:['PhonePe','Google Pay','Cash','Paytm'],
+      datasets:[{data:[44,18,9,4], backgroundColor:['#111','#444','#888','#CCC'], borderWidth:0}] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{font:{size:11},color:'#666',boxWidth:12} } } }
+  });
+
+  destroyChart('ch-statusBreak');
+  charts['ch-statusBreak'] = new Chart(document.getElementById('ch-statusBreak'), {
+    type:'bar',
+    data:{ labels:['Completed','Cancelled','Refunded'],
+      datasets:[{data:[51,3,0], backgroundColor:['#1A6641','#C42B2B','#888'], borderRadius:6}] },
+    options:opts(false)
+  });
+}
+
+function loadHourlyReport() {
+  const hrs = Array.from({length:14},(_,i)=>`${i+6}:00`);
+  destroyChart('ch-hourRevenue');
+  charts['ch-hourRevenue'] = new Chart(document.getElementById('ch-hourRevenue'), {
+    type:'line',
+    data:{ labels:hrs, datasets:[{
+      label:'Revenue ₹',
+      data:[80,310,740,1180,820,680,960,1540,1180,820,540,280,140,60],
+      borderColor:'#111', backgroundColor:'rgba(17,17,17,.06)', fill:true, tension:.4, pointRadius:4, pointBackgroundColor:'#111'
+    }] },
+    options:{ ...opts(false), plugins:{ legend:{display:false} } }
+  });
+
+  destroyChart('ch-hourVolume');
+  charts['ch-hourVolume'] = new Chart(document.getElementById('ch-hourVolume'), {
+    type:'bar',
+    data:{ labels:hrs, datasets:[{
+      label:'Orders',
+      data:[1,4,9,14,10,8,11,18,14,10,6,3,2,1],
+      backgroundColor:'rgba(17,17,17,.85)', borderRadius:5
+    }] },
+    options:opts(false)
+  });
+}
+
+function loadItemReport() {
+  const items = [
+    {name:'Cappuccino',qty:38,rev:3040},{name:'Cold Brew',qty:31,rev:3720},{name:'Masala Chai',qty:52,rev:1560},
+    {name:'Chicken Wrap',qty:22,rev:2640},{name:'Mocha',qty:19,rev:1900},{name:'Frappuccino',qty:16,rev:2080},
+    {name:'Paneer Tikka Burger',qty:21,rev:2205},{name:'Iced Latte',qty:24,rev:2640},
+  ];
+  const maxRev = Math.max(...items.map(i=>i.rev));
+  document.getElementById('itemRanks').innerHTML = items.map((it,i)=>`
+    <div class="rank-row">
+      <div class="rank-num ${i===0?'gold':i===1?'silver':''}">${i+1}</div>
+      <div class="rank-info">
+        <div class="rank-name">${it.name}</div>
+        <div class="rank-bar"><div class="rank-fill" style="width:${it.rev/maxRev*100}%"></div></div>
+        <div class="rank-sub">${it.qty} sold</div>
+      </div>
+      <div class="rank-rev">₹${it.rev.toLocaleString('en-IN')}</div>
+    </div>`).join('');
+
+  destroyChart('ch-itemRevShare');
+  charts['ch-itemRevShare'] = new Chart(document.getElementById('ch-itemRevShare'), {
+    type:'bar',
+    data:{ labels:items.map(i=>i.name), datasets:[{data:items.map(i=>i.rev), backgroundColor:items.map((_,i)=>i===0?'#111':'#DDD'), borderRadius:6}] },
+    options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y', plugins:{legend:{display:false}},
+      scales:{ x:{grid:{color:'#f0f0f0'}, ticks:{font:{size:10},color:'#aaa'}}, y:{grid:{display:false}, ticks:{font:{size:11},color:'#555'}} } }
+  });
+}
+
+function loadCategoryReport() {
+  const cats = ['Hot Coffee','Cold Coffee','Tea','Burgers','Wraps','Sandwiches'];
+  const revs = [5200,6100,2100,3400,2800,1900];
+  const ords = [58,44,70,36,24,20];
+  destroyChart('ch-catRevenue');
+  charts['ch-catRevenue'] = new Chart(document.getElementById('ch-catRevenue'), {
+    type:'doughnut',
+    data:{ labels:cats, datasets:[{data:revs, backgroundColor:PALETTE, borderWidth:0}] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right',labels:{font:{size:11},color:'#555',boxWidth:12}}} }
+  });
+  destroyChart('ch-catOrders');
+  charts['ch-catOrders'] = new Chart(document.getElementById('ch-catOrders'), {
+    type:'bar',
+    data:{ labels:cats, datasets:[{data:ords, backgroundColor:'#111', borderRadius:6}] },
+    options:opts(false)
+  });
+}
+
+function loadPerfReport() {
+  destroyChart('ch-staffPerf');
+  charts['ch-staffPerf'] = new Chart(document.getElementById('ch-staffPerf'), {
+    type:'bar',
+    data:{ labels:staffList.map(s=>s.name), datasets:[
+      {label:'Orders Handled', data:staffList.map(s=>s.ordersToday), backgroundColor:'#111', borderRadius:6},
+      {label:'Avg Prep (min)', data:staffList.map(s=>s.avgPrep), backgroundColor:'#DDD', borderRadius:6},
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}} },
+      scales:{ x:{grid:{display:false},ticks:{font:{size:11},color:'#888'}}, y:{grid:{color:'#f0f0f0'},ticks:{font:{size:10},color:'#aaa'}} }
+    }
+  });
+  document.getElementById('staffPerfList').innerHTML = staffList.map((s,i)=>`
+    <div class="rank-row">
+      <div class="rank-num ${i===0?'gold':''}">${i+1}</div>
+      <div class="rank-info">
+        <div class="rank-name">${s.name} <span class="badge ${s.role==='Admin'?'blue':'gray'}" style="font-size:10px;margin-left:4px">${s.role}</span></div>
+        <div class="rank-bar"><div class="rank-fill" style="width:${s.ordersToday/Math.max(...staffList.map(x=>x.ordersToday))*100}%"></div></div>
+        <div class="rank-sub">${s.ordersToday} orders · avg ${s.avgPrep}m prep</div>
+      </div>
+      <div class="rank-rev">₹${s.totalRevenue.toLocaleString('en-IN')}</div>
+    </div>`).join('');
+}
+
+/* ─── SALES ─────────────────────────────────────────── */
+function renderSales() {
+  document.getElementById('salesStatGrid').innerHTML = `
+    <div class="stat-card" data-glyph="📅"><div class="sc-eyebrow">This Week</div><div class="sc-val green">₹38,240</div><div class="sc-trend up">↑ 9% vs last week</div></div>
+    <div class="stat-card" data-glyph="📆"><div class="sc-eyebrow">This Month</div><div class="sc-val">₹1,42,800</div><div class="sc-trend up">↑ 16% MoM</div></div>
+    <div class="stat-card" data-glyph="💳"><div class="sc-eyebrow">Digital Payments</div><div class="sc-val blue">87%</div><div class="sc-sub">13% cash</div></div>
+    <div class="stat-card" data-glyph="🎟️"><div class="sc-eyebrow">Coupon Usage</div><div class="sc-val amber">24%</div><div class="sc-sub">Avg discount ₹21</div></div>`;
+
+  const days7 = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  destroyChart('ch-weekTrend');
+  charts['ch-weekTrend'] = new Chart(document.getElementById('ch-weekTrend'), {
+    type:'line',
+    data:{ labels:days7, datasets:[
+      {label:'This Week',  data:[3800,4900,4200,5600,6200,7100,6640], borderColor:'#111', backgroundColor:'rgba(17,17,17,.06)', fill:true, tension:.4, pointRadius:4, pointBackgroundColor:'#111'},
+      {label:'Last Week',  data:[3200,4200,4800,4600,5400,6200,5800], borderColor:'#CCC', borderDash:[4,4], fill:false, tension:.4, pointRadius:3, pointBackgroundColor:'#CCC'},
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}} },
+      scales:{ x:{grid:{display:false},ticks:{font:{size:11},color:'#888'}},
+        y:{grid:{color:'#f0f0f0'},ticks:{font:{size:11},color:'#aaa',callback:v=>`₹${v}`}} }
+    }
+  });
+
+  const days30 = Array.from({length:30},(_,i)=>i+1);
+  const rev30  = days30.map(() => Math.round(3000 + Math.random()*5000));
+  destroyChart('ch-month');
+  charts['ch-month'] = new Chart(document.getElementById('ch-month'), {
+    type:'bar',
+    data:{ labels:days30.map(d=>d+''), datasets:[{data:rev30, backgroundColor:'rgba(17,17,17,.8)', borderRadius:4}] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ x:{grid:{display:false},ticks:{font:{size:9},color:'#aaa',maxTicksLimit:10}}, y:{grid:{color:'#f0f0f0'},ticks:{font:{size:10},color:'#aaa',callback:v=>`₹${v}`}} }
+    }
+  });
+
+  renderTxTable();
+}
+
+function renderTxTable() {
+  const rows = [
+    {id:'0024',cust:'Arjun Sharma',items:'Cappuccino×2, Veg Burger',amt:'₹250',pay:'UPI',status:'completed',time:'10:42'},
+    {id:'0023',cust:'Priya Mehta',items:'Cold Brew, Paneer Wrap×2',amt:'₹320',pay:'UPI',status:'completed',time:'10:31'},
+    {id:'0022',cust:'Rohit Kumar',items:'Masala Chai×3',amt:'₹90',pay:'Cash',status:'completed',time:'10:18'},
+    {id:'0021',cust:'Sneha Iyer',items:'Mocha, Grilled Paneer',amt:'₹190',pay:'UPI',status:'completed',time:'10:04'},
+    {id:'0020',cust:'Karan Patel',items:'Frappuccino×2, Egg Burger',amt:'₹365',pay:'UPI',status:'under_preparation',time:'09:58'},
+    {id:'0019',cust:'Diya Sharma',items:'Chicken Wrap, Iced Latte',amt:'₹230',pay:'UPI',status:'completed',time:'09:45'},
+    {id:'0018',cust:'Ajay Nair',items:'Green Tea×2, Veg Sandwich',amt:'₹150',pay:'Cash',status:'cancelled',time:'09:32'},
+  ];
+  document.getElementById('txBody').innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-weight:800">#${r.id}</td>
+      <td>${r.cust}</td>
+      <td style="color:var(--ink-2);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.items}</td>
+      <td style="font-weight:800">${r.amt}</td>
+      <td>${r.pay}</td>
+      <td><span class="badge ${r.status==='completed'?'green':r.status==='cancelled'?'red':'amber'}">${r.status}</span></td>
+      <td class="mono" style="color:var(--ink-3)">${r.time}</td>
+    </tr>`).join('');
+}
+
+/* ─── MENU MANAGEMENT ──────────────────────────────── */
+const MGT_CATS = ['all','hot_coffee','cold_coffee','tea','burger','wrap','sandwich'];
+const MGT_LABELS = { all:'All', hot_coffee:'Hot Coffee', cold_coffee:'Cold Coffee', tea:'Tea', burger:'Burgers', wrap:'Wraps', sandwich:'Sandwiches' };
+
+function renderMenuPanel() {
+  document.getElementById('mgtFilters').innerHTML = MGT_CATS.map(c =>
+    `<button class="mgt-filter ${c===menuFilter?'active':''}" onclick="setMenuFilter('${c}')">${MGT_LABELS[c]}</button>`
+  ).join('');
+  const items = menuFilter === 'all' ? menuItems : menuItems.filter(i => i.cat === menuFilter);
+  document.getElementById('menuCards').innerHTML = items.map(item => `
+    <div class="menu-card">
+      <div class="mc-top">
+        <div class="mc-emoji">${item.emoji}</div>
+        <label class="mc-toggle"><input type="checkbox" ${item.available?'checked':''} onchange="toggleMenuItem('${item.id}',this.checked)"/><span class="mc-slider"></span></label>
+      </div>
+      <div class="mc-name">${item.name}</div>
+      <div class="mc-cat">${MGT_LABELS[item.cat]||item.cat}</div>
+      <div class="mc-foot">
+        <div class="mc-price">₹${item.price}</div>
+        <span class="mc-avail ${item.available?'on':'off'}">${item.available?'Available':'Off'}</span>
+      </div>
+    </div>`).join('');
+}
+
+function setMenuFilter(cat) { menuFilter = cat; renderMenuPanel(); }
+
+function toggleMenuItem(id, available) {
+  const item = menuItems.find(i => i.id === id);
+  if (!item) return;
+  item.available = available;
+  showToast(`${item.name} → ${available ? 'Available' : 'Unavailable'}`, available ? 'green' : '');
+  renderMenuPanel();
+  fetch(`${API}/menu/${id}`, { method:'PATCH', headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`}, body:JSON.stringify({isAvailable:available}) }).catch(()=>{});
+}
+
+function openAddItemModal() {
+  document.getElementById('modalBox').innerHTML = `
+    <div class="modal-title">Add Menu Item</div>
+    <div class="mf"><label>Item Name</label><input id="miName" placeholder="e.g. Vanilla Latte"/></div>
+    <div class="mf"><label>Category</label><select id="miCat"><option value="hot_coffee">Hot Coffee</option><option value="cold_coffee">Cold Coffee</option><option value="tea">Tea</option><option value="burger">Burgers</option><option value="wrap">Wraps</option><option value="sandwich">Sandwiches</option></select></div>
+    <div class="mf"><label>Price (₹)</label><input type="number" id="miPrice" placeholder="80" min="1"/></div>
+    <div class="mf"><label>Emoji</label><input id="miEmoji" placeholder="☕" maxlength="2"/></div>
+    <div class="mf"><label>Description</label><textarea id="miDesc" placeholder="Short description of the item..."></textarea></div>
+    <div class="modal-actions">
+      <button class="m-btn ghost" onclick="closeModalDirect()">Cancel</button>
+      <button class="m-btn primary" onclick="saveNewItem()">Add Item</button>
+    </div>`;
+  document.getElementById('modalBackdrop').classList.add('on');
+}
+
+function saveNewItem() {
+  const name  = document.getElementById('miName').value.trim();
+  const price = parseInt(document.getElementById('miPrice').value);
+  const cat   = document.getElementById('miCat').value;
+  const emoji = document.getElementById('miEmoji').value || '🍽️';
+  if (!name || !price) { showToast('Please fill all required fields', 'red'); return; }
+  menuItems.push({ id:`ci_${Date.now()}`, name, cat, emoji, price, available:true });
+  renderMenuPanel(); closeModalDirect();
+  showToast(`${name} added to menu`, 'green');
+}
+
+/* ─── STAFF MANAGEMENT ─────────────────────────────── */
+function renderStaffPanel() {
+  document.getElementById('staffCards').innerHTML =
+    staffList.map(s => `
+      <div class="staff-card">
+        <div class="sc-top">
+          <div class="sc-avtr">${s.name[0]}</div>
+          <div class="sc-info">
+            <div class="sc-sname">${s.name}</div>
+            <div class="sc-email">${s.email}</div>
+          </div>
+        </div>
+        <span class="badge ${s.role==='Admin'?'blue':'gray'}">${s.role}</span>
+        <div class="sc-stats">
+          <div class="sc-stat"><div class="sc-stat-val">${s.ordersToday}</div><div class="sc-stat-lbl">Today</div></div>
+          <div class="sc-stat"><div class="sc-stat-val">${s.avgPrep}m</div><div class="sc-stat-lbl">Avg Prep</div></div>
+        </div>
+      </div>`
+    ).join('') +
+    `<div class="add-card" onclick="openAddStaffModal()"><div class="add-card-icon">+</div>Add Staff Member</div>`;
+}
+
+function openAddStaffModal() {
+  document.getElementById('modalBox').innerHTML = `
+    <div class="modal-title">Add Staff Member</div>
+    <div class="mf"><label>Full Name</label><input id="snName" placeholder="Anita Desai"/></div>
+    <div class="mf"><label>Email</label><input type="email" id="snEmail" placeholder="anita@percolate.cafe"/></div>
+    <div class="mf"><label>Phone</label><input type="tel" id="snPhone" placeholder="9876543210"/></div>
+    <div class="mf"><label>Role</label><select id="snRole"><option>Staff</option><option>Admin</option></select></div>
+    <div class="mf"><label>Temporary Password</label><input type="password" id="snPw" placeholder="Set initial password"/></div>
+    <div class="modal-actions">
+      <button class="m-btn ghost" onclick="closeModalDirect()">Cancel</button>
+      <button class="m-btn primary" onclick="saveNewStaff()">Add Member</button>
+    </div>`;
+  document.getElementById('modalBackdrop').classList.add('on');
+}
+
+function saveNewStaff() {
+  const name = document.getElementById('snName').value.trim();
+  const email = document.getElementById('snEmail').value.trim();
+  const role  = document.getElementById('snRole').value;
+  if (!name || !email) { showToast('Please fill all required fields', 'red'); return; }
+  staffList.push({ name, email, role, ordersToday:0, avgPrep:0, totalRevenue:0 });
+  renderStaffPanel(); closeModalDirect();
+  showToast(`${name} added to team`, 'green');
+}
+
+/* ─── ALERTS ────────────────────────────────────────── */
+function addAlert(title, type='', desc='') {
+  alerts.unshift({ title, desc, type, time:new Date(), read:false });
+  renderNotifications();
+  const cnt = alerts.filter(a=>!a.read).length;
+  document.getElementById('badgeAlerts').style.display = cnt > 0 ? '' : 'none';
+  document.getElementById('badgeAlerts').textContent   = cnt;
+  document.getElementById('bellBadge').style.display   = cnt > 0 ? '' : 'none';
+}
+
+function clearAlerts() {
+  alerts = []; renderNotifications();
+  document.getElementById('badgeAlerts').style.display = 'none';
+  document.getElementById('bellBadge').style.display   = 'none';
+}
+
+function renderNotifications() {
+  const el = document.getElementById('notifList');
+  if (!alerts.length) { el.innerHTML = `<div style="text-align:center;padding:48px;color:var(--ink-4)"><div style="font-size:36px;margin-bottom:10px">🔔</div>No notifications</div>`; return; }
+  const typeClass = { blue:'unread', red:'unread-red', amber:'unread-amber' };
+  el.innerHTML = alerts.map(a => `
+    <div class="notif-item ${typeClass[a.type]||'unread'}">
+      <div class="notif-icon">${a.type==='blue'?'🔔':a.type==='red'?'❌':a.type==='amber'?'⚠️':'ℹ️'}</div>
+      <div class="notif-body">
+        <div class="notif-title">${a.title}</div>
+        ${a.desc ? `<div class="notif-desc">${a.desc}</div>` : ''}
+        <div class="notif-time">${a.time.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+    </div>`).join('');
+  alerts.forEach(a => a.read = true);
+}
+
+/* ─── ORDER HISTORY ─────────────────────────────────── */
+function generateFakeHistory() {
+  const names = ['Arjun Sharma','Priya Mehta','Rohit Kumar','Sneha Iyer','Karan Patel','Diya Sharma'];
+  const items = [['Cappuccino'],['Cold Brew','Paneer Wrap'],['Masala Chai×3'],['Mocha','Sandwich'],['Frappuccino×2']];
+  return Array.from({length:18},(_,i) => ({
+    orderId: `PC-20240603-${String(19-i).padStart(4,'0')}`,
+    customer: { name:names[i%names.length], phone:'98'+String(7654000+i) },
+    items: items[i%items.length].map(x => {const [n,q]=x.split('×');return{name:n,quantity:parseInt(q)||1}}),
+    totalAmount: [90,180,250,320,150,210][i%6],
+    status: i < 15 ? 'completed' : i === 15 ? 'cancelled' : 'completed',
+    timeline:{ orderedAt: new Date(Date.now() - (i+2)*25*60000) },
+    payment:{ method: i%4===0 ? 'cash' : 'phonepe' },
+    note:'',
+  }));
+}
+
+function renderHistory() {
+  const all = [...orderHistory, ...liveOrders.filter(o=>o.status!=='paid'&&o.status!=='under_preparation'&&o.status!=='ready')];
+  const statusBadge = { completed:'green', cancelled:'red', under_preparation:'amber', ready:'blue', paid:'gray' };
+  document.getElementById('histBody').innerHTML = all.slice(0,30).map(o => {
+    const mins = o.timeline.prepStartAt && o.timeline.readyAt
+      ? Math.round((new Date(o.timeline.readyAt) - new Date(o.timeline.prepStartAt))/60000)
+      : o.status==='completed' ? Math.round(7+Math.random()*8) : '—';
+    const items = o.items.map(i=>`${i.name}×${i.quantity||1}`).join(', ');
+    const time  = new Date(o.timeline.orderedAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    return `<tr>
+      <td style="font-weight:800">#${o.orderId.split('-').pop()}</td>
+      <td>${o.customer.name}</td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)">${items}</td>
+      <td style="font-weight:800">₹${o.totalAmount}</td>
+      <td>${o.payment.method === 'phonepe' ? 'UPI' : 'Cash'}</td>
+      <td class="mono">${mins}m</td>
+      <td><span class="badge ${statusBadge[o.status]||'gray'}">${o.status.replace('_',' ')}</span></td>
+      <td class="mono" style="color:var(--ink-3)">${time}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ─── NAVIGATION ────────────────────────────────────── */
+const PANEL_TITLES = { orders:'Live Orders', kitchen:'Kitchen Display', reports:'Reports & Analytics', sales:'Sales Overview', menu:'Menu Management', staff:'Staff Management', alerts:'Notifications', history:'Order History' };
+const REPORT_LOADERS = { hourly:loadHourlyReport, items:loadItemReport, categories:loadCategoryReport, perf:loadPerfReport };
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('active'));
+  document.getElementById(`panel-${name}`).classList.add('active');
+  document.getElementById(`sbi-${name}`)?.classList.add('active');
+  document.getElementById('tbTitle').textContent = PANEL_TITLES[name] || name;
+  if (name === 'history') renderHistory();
+  if (name === 'alerts')  { renderNotifications(); document.getElementById('badgeAlerts').style.display='none'; document.getElementById('bellBadge').style.display='none'; }
+}
+
+function switchRTab(tab, el) {
+  document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.rpanel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`rp-${tab}`).classList.add('active');
+  if (REPORT_LOADERS[tab]) REPORT_LOADERS[tab]();
+}
+
+/* ─── EXPORTS ───────────────────────────────────────── */
+function exportCSV() {
+  const csv = [['Date','Revenue','Orders'],['Mon','3800','42'],['Tue','4900','58'],['Wed','4200','50'],['Thu','5600','66'],['Fri','6200','72'],['Sat','7100','84'],['Sun','6640','78']].map(r=>r.join(',')).join('\n');
+  downloadCSV(csv, 'percolate-weekly-revenue.csv');
+}
+function exportTxCSV() {
+  showToast('Exporting transactions…', '');
+  setTimeout(() => showToast('transactions.csv downloaded', 'green'), 600);
+}
+function exportOrdersCSV() {
+  showToast('Exporting order history…', '');
+  setTimeout(() => showToast('orders.csv downloaded', 'green'), 600);
+}
+function downloadCSV(csv, filename) {
+  const a = document.createElement('a');
+  a.href = 'data:text/csv,' + encodeURIComponent(csv);
+  a.download = filename; a.click();
+  showToast(`${filename} downloaded`, 'green');
+}
+
+/* ─── UTILS ─────────────────────────────────────────── */
+function opts(showLegend=true) {
+  return { responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:showLegend, position:'bottom', labels:{font:{size:11},color:'#666',boxWidth:12} } },
+    scales:{
+      x:{ grid:{display:false}, ticks:{font:{size:10},color:'#aaa'} },
+      y:{ grid:{color:'#f0f0f0'}, ticks:{font:{size:10},color:'#aaa'} }
+    }
+  };
+}
+
+function tick() {
+  const now = new Date();
+  document.getElementById('tbClock').textContent = now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  if (document.getElementById('panel-kitchen')?.classList.contains('active')) {
+    document.getElementById('kitchenTime').textContent = now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  }
+}
+
+function updateTopDate() {
+  document.getElementById('tbDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+function showToast(msg, type='') {
+  const el = document.createElement('div');
+  el.className = `t${type ? ' '+type : ''}`;
+  el.textContent = msg;
+  document.getElementById('toastStack').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(()=>el.remove(),300); }, 2800);
+}
+
+function closeModal(e) { if (e.target === document.getElementById('modalBackdrop')) closeModalDirect(); }
+function closeModalDirect() { document.getElementById('modalBackdrop').classList.remove('on'); }
+
+// Auto-init if token exists
+if (token) boot();
+
+// Seed initial alerts on boot
+setTimeout(() => {
+  if (!document.getElementById('shell').classList.contains('hidden')) {
+    addAlert('⚠️ Order #0021 — waiting 20+ minutes', 'amber', 'Mocha + Grilled Paneer for Sneha Iyer');
+    addAlert('📊 Peak hour approaching: 12–2 PM', 'blue', 'Historically 30% more orders during this window');
+  }
+}, 1500);
+</script>
+</body>
+</html>
