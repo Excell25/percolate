@@ -47,9 +47,7 @@ app.use('/webhooks', express.raw({ type: 'application/json' })); // raw for webh
 
 // ── Database ─────────────────────────────────────────────────
 mongoose.connect(process.env.MONGODB_URI, { dbName: 'percolate_cafe',
-   useNewUrlParser: true,
-  useUnifiedTopology: true
- })
+   })
   .then(() => console.log('✅ MongoDB connected'))
   .catch(err => { console.error('MongoDB error:', err); process.exit(1); });
 
