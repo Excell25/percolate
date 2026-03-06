@@ -41,9 +41,33 @@ function broadcastToStaff(payload) {
 global.broadcastToStaff = broadcastToStaff;
 
 // ── Middleware ────────────────────────────────────────────────
-app.use(cors({ origin: process.env.ALLOWED_ORIGINS?.split(',') || '*' }));
+// app.use(cors({ origin: process.env.ALLOWED_ORIGINS?.split(',') || '*' }));
+// app.use(express.json());
+// app.use('/webhooks', express.raw({ type: 'application/json' })); // raw for webhook verification
+const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || [
+  'https://serene-vacherin-9dd7cf.netlify.app' // your frontend
+];
+
+app.use(cors({
+  origin: function(origin, callback) {
+    // allow requests with no origin like curl/Postman
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) === -1) {
+      const msg = `The CORS policy for this site does not allow access from the specified Origin: ${origin}`;
+      return callback(new Error(msg), false);
+    }
+    return callback(null, true);
+  },
+  methods: ['GET','POST','PUT','DELETE','OPTIONS'],
+  credentials: true
+}));
+
+// allow preflight requests
+app.options('*', cors());
+
 app.use(express.json());
-app.use('/webhooks', express.raw({ type: 'application/json' })); // raw for webhook verification
+app.use('/webhooks', express.raw({ type: 'application/json' }));
+
 
 // ── Database ─────────────────────────────────────────────────
 mongoose.connect(process.env.MONGODB_URI, { dbName: 'percolate_cafe',
