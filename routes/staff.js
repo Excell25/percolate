@@ -41,9 +41,71 @@ router.post('/login', async (req, res) => {
   res.status(401).json({ error: 'Invalid credentials' });
 });
 
-// GET /api/staff/orders - placeholder for staff dashboard
+// GET /api/staff/orders - fetch all active orders
 router.get('/orders', authMiddleware, async (req, res) => {
-  res.json([]);
+  try {
+    const { Order } = require('../models');
+    if (!Order) return res.json([]);
+    
+    // Get orders that are not completed or cancelled
+    const orders = await Order.find({
+      status: { $in: ['paid', 'under_preparation', 'ready'] }
+    }).sort({ 'timeline.orderedAt': -1 }).lean().exec();
+    
+    return res.json(orders);
+  } catch (err) {
+    console.error('staff:orders error', err.message);
+    return res.json([]);
+  }
+});
+
+// PATCH /api/staff/orders/:orderId/status - update order status
+router.patch('/orders/:orderId/status', authMiddleware, async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const { action } = req.body;
+    const { Order } = require('../models');
+    
+    if (!Order) return res.status(500).json({ error: 'Database not configured' });
+    
+    const statusMap = {
+      'start_prep': 'under_preparation',
+      'ready': 'ready',
+      'complete': 'completed'
+    };
+    
+    const newStatus = statusMap[action];
+    if (!newStatus) return res.status(400).json({ error: 'Invalid action' });
+    
+    // Find and update order
+    const order = await Order.findOneAndUpdate(
+      { orderId },
+      { 
+        status: newStatus,
+        'timeline.prepStartAt': action === 'start_prep' ? new Date() : undefined,
+        'timeline.readyAt': action === 'ready' ? new Date() : undefined,
+        'timeline.completedAt': action === 'complete' ? new Date() : undefined
+      },
+      { new: true }
+    ).exec();
+    
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    
+    // Broadcast update to all connected staff dashboards
+    if (global.broadcastToStaff) {
+      global.broadcastToStaff({
+        type: 'order_updated',
+        orderId,
+        status: newStatus,
+        timestamp: new Date()
+      });
+    }
+    
+    return res.json({ success: true, order, message: `Order updated to ${newStatus}` });
+  } catch (err) {
+    console.error('staff:status error', err.message || err);
+    return res.status(500).json({ error: err.message || 'Failed to update order' });
+  }
 });
 
 // Attach middleware to exported router so other modules can use it

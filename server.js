@@ -15,7 +15,22 @@ const app = express();
 const server = http.createServer(app);
 
 // ── WebSocket Server (Real-time Staff Dashboard) ──────────────
-const wss = new WebSocketServer({ server });
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || '').split(',').map(o => o.trim()).filter(Boolean);
+
+const wss = new WebSocketServer({
+  server,
+  verifyClient: (info, done) => {
+    const origin = info.origin;
+    // Allow cross-origin WebSocket connections from both apps
+    if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV === 'development') {
+      done(true);
+    } else {
+      console.warn(`⚠️ WebSocket connection rejected from unauthorized origin: ${origin}`);
+      done(false, 401, 'Unauthorized origin');
+    }
+  }
+});
+
 const staffClients = new Set();
 
 wss.on('connection', (ws, req) => {
@@ -25,7 +40,8 @@ wss.on('connection', (ws, req) => {
     staffClients.add(ws);
     ws.on('close', () => staffClients.delete(ws));
     ws.send(JSON.stringify({ type: 'connected', message: 'Staff dashboard connected' }));
-  } catch {
+  } catch (err) {
+    console.error('WebSocket auth error:', err.message);
     ws.close(1008, 'Unauthorized');
   }
 });
