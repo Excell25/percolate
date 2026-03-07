@@ -666,26 +666,45 @@ let orderHistory = generateFakeHistory();
 let tickInterval = null;
 
 /* ─── AUTH ─────────────────────────────────────────── */
+// function doLogin() {
+//   const email = document.getElementById('lEmail').value.trim();
+//   const pw    = document.getElementById('lPw').value;
+//   if (!email || !pw) { document.getElementById('lErr').textContent = 'Please fill in all fields.'; return; }
+
+//   // Demo mode — accept any @percolate.cafe address
+//   if (email.endsWith('@percolate.cafe') || email === 'demo') {
+//     token = 'demo_token';
+//     me    = { name: email.split('@')[0].replace(/\b\w/g, c => c.toUpperCase()), role: email.startsWith('admin') ? 'Admin' : 'Staff', email };
+//     localStorage.setItem('pc_staff_token', token);
+//     localStorage.setItem('pc_staff_me', JSON.stringify(me));
+//     boot();
+//     return;
+//   }
+
+//   fetch(`${API}/staff/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password:pw}) })
+//     .then(r => r.json())
+//     .then(d => {
+//       if (!d.token) throw new Error(d.error || 'Login failed');
+//       token = d.token; me = d.staff;
+//       localStorage.setItem('pc_staff_token', token);
+//       localStorage.setItem('pc_staff_me', JSON.stringify(me));
+//       boot();
+//     })
+//     .catch(e => { document.getElementById('lErr').textContent = e.message; });
+// }
+/* ─── NEW CODE AUTH ─────────────────────────────────────────── */
 function doLogin() {
   const email = document.getElementById('lEmail').value.trim();
   const pw    = document.getElementById('lPw').value;
   if (!email || !pw) { document.getElementById('lErr').textContent = 'Please fill in all fields.'; return; }
 
-  // Demo mode — accept any @percolate.cafe address
-  if (email.endsWith('@percolate.cafe') || email === 'demo') {
-    token = 'demo_token';
-    me    = { name: email.split('@')[0].replace(/\b\w/g, c => c.toUpperCase()), role: email.startsWith('admin') ? 'Admin' : 'Staff', email };
-    localStorage.setItem('pc_staff_token', token);
-    localStorage.setItem('pc_staff_me', JSON.stringify(me));
-    boot();
-    return;
-  }
-
+  // Always call backend for login (backend accepts @percolate.cafe demo emails)
   fetch(`${API}/staff/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password:pw}) })
     .then(r => r.json())
     .then(d => {
       if (!d.token) throw new Error(d.error || 'Login failed');
-      token = d.token; me = d.staff;
+      token = d.token;  // ✅ VALID JWT FROM BACKEND
+      me = d.staff;
       localStorage.setItem('pc_staff_token', token);
       localStorage.setItem('pc_staff_me', JSON.stringify(me));
       boot();
@@ -736,20 +755,72 @@ function boot() {
 
 /* ─── WEBSOCKET ─────────────────────────────────────── */
 function connectWS() {
+  // try {
+  //   ws = new WebSocket(`${WS_URL}?token=${token}`);
+  //   ws.onopen  = () => setWSState(true);
+  //   ws.onclose = () => { setWSState(false); setTimeout(connectWS, 4000); };
+  //   ws.onmessage = ({ data }) => {
+  //     const msg = JSON.parse(data);
+  //     if (msg.type === 'new_order') {
+  //       addAlert(`🔔 New order #${msg.orderId}`, 'blue', `Amount: ₹${msg.amount || '—'}`);
+  //       showToast(`New order: #${msg.orderId}`, '');
+  //       fetchOrders();
+  //     }
+  //     if (msg.type === 'order_updated') fetchOrders();
+  //   };
+  // } catch { setWSState(false); setTimeout(connectWS, 4000); }
+token = localStorage.getItem("pc_staff_token");
+
+  if (!token) {
+    console.error("No auth token found");
+    return;
+  }
+
   try {
+
     ws = new WebSocket(`${WS_URL}?token=${token}`);
-    ws.onopen  = () => setWSState(true);
-    ws.onclose = () => { setWSState(false); setTimeout(connectWS, 4000); };
+
+    ws.onopen = () => {
+      setWSState(true);
+      console.log("WS connected");
+    };
+
+    ws.onclose = () => {
+      setWSState(false);
+      console.log("WS reconnecting...");
+      setTimeout(connectWS, 4000);
+    };
+
     ws.onmessage = ({ data }) => {
+
       const msg = JSON.parse(data);
+
       if (msg.type === 'new_order') {
-        addAlert(`🔔 New order #${msg.orderId}`, 'blue', `Amount: ₹${msg.amount || '—'}`);
+
+        addAlert(
+          `🔔 New order #${msg.orderId}`,
+          'blue',
+          `Amount: ₹${msg.amount || '—'}`
+        );
+
         showToast(`New order: #${msg.orderId}`, '');
+
         fetchOrders();
       }
-      if (msg.type === 'order_updated') fetchOrders();
+
+      if (msg.type === 'order_updated') {
+        fetchOrders();
+      }
+
     };
-  } catch { setWSState(false); setTimeout(connectWS, 4000); }
+
+  } catch (err) {
+
+    console.error("WS error", err);
+    setWSState(false);
+    setTimeout(connectWS, 4000);
+
+  }
 }
 
 function setWSState(live) {

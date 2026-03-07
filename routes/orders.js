@@ -32,7 +32,22 @@ router.post('/', async (req, res) => {
     };
 
     const created = await Order.create(orderData);
-    return res.json({ orderId: created.orderId, phonePeQrUrl: created.phonePeQrUrl || null });
+// 🔔 Send real-time order to dashboard
+if (global.wss) {
+  global.wss.clients.forEach(client => {
+    if (client.readyState === 1) {
+      client.send(JSON.stringify({
+        type: "new_order",
+        orderId: created.orderId,
+        amount: created.totalAmount
+      }));
+    }
+  });
+}
+    return res.json({ 
+      orderId: created.orderId, 
+      phonePeQrUrl: created.phonePeQrUrl || null 
+    });
 
   } catch (err) {
     console.error('orders:create error', err && err.stack ? err.stack : err);
