@@ -33,8 +33,11 @@ router.post('/', async (req, res) => {
 
     const created = await Order.create(orderData);
 // 🔔 Send real-time order to dashboard
-// 🔔 Send real-time order to dashboard
+console.log("ORDER CREATED:", created.orderId);
+
+// 🔔 broadcast
 if (global.broadcastToStaff) {
+  console.log("Sending WS event to staff...");
   global.broadcastToStaff({
     type: "new_order",
     orderId: created.orderId,
