@@ -791,7 +791,7 @@ function connectWS() {
       setTimeout(connectWS, 4000);
     };
 
-  ws.onmessage = ({ data }) => {
+ ws.onmessage = ({ data }) => {
 
   console.log("WS MESSAGE:", data);
 
@@ -799,32 +799,7 @@ function connectWS() {
 
   if (msg.type === "new_order") {
 
-    const order = {
-      orderId: msg.orderId,
-
-      customer: {
-        name: "Walk-in Customer",
-        phone: "—"
-      },
-
-      items: [
-        { name: "Order Item", quantity: 1 }
-      ],
-
-      totalAmount: msg.amount,
-
-      status: "paid",
-
-      timeline: {
-        orderedAt: new Date()
-      },
-
-      payment: {
-        method: "phonepe"
-      },
-
-      note: ""
-    };
+    const order = msg.order;
 
     console.log("New order received:", order);
 
@@ -842,7 +817,9 @@ function connectWS() {
     buildOrderStats();
   }
 
-  if (msg.type === "order_updated") fetchOrders();
+  if (msg.type === "order_updated") {
+    fetchOrders();
+  }
 };
 
   } catch (err) {
@@ -865,12 +842,13 @@ async function fetchOrders() {
     const res = await fetch(`${API}/staff/orders`, { headers:{ Authorization:`Bearer ${token}` } });
     if (res.ok) liveOrders = await res.json();
   } catch { /* keep mock */ }
-  renderAllOrders(); buildOrderStats();
+  renderAllOrders(); 
+  buildOrderStats();
 }
 
 function renderAllOrders() {
   const grp = {
-    new: liveOrders.filter(o => !o.status || o.status === 'paid' || o.status === 'pending'),
+    new: liveOrders.filter(o => !o.status || o.status === 'paid' || o.status === 'pending_payment'),
     prep:  liveOrders.filter(o => o.status === 'under_preparation'),
     ready: liveOrders.filter(o => o.status === 'ready'),
   };
