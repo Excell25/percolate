@@ -818,7 +818,24 @@ function connectWS() {
   }
 
   if (msg.type === "order_updated") {
-    fetchOrders();
+    const order = liveOrders.find(o => o.orderId === msg.orderId);
+
+  if (order) {
+    order.status = msg.status;
+
+    if (!order.timeline) order.timeline = {};
+
+    if (msg.status === "under_preparation") {
+      order.timeline.prepStartAt = new Date();
+    }
+
+    if (msg.status === "ready") {
+      order.timeline.readyAt = new Date();
+    }
+  }
+
+  renderAllOrders();
+  buildOrderStats();
   }
 };
 
