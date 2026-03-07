@@ -769,57 +769,86 @@ function connectWS() {
   //     if (msg.type === 'order_updated') fetchOrders();
   //   };
   // } catch { setWSState(false); setTimeout(connectWS, 4000); }
-token = localStorage.getItem("pc_staff_token");
+ const authToken = localStorage.getItem("pc_staff_token");
 
-  if (!token) {
-    console.error("No auth token found");
+  if (!authToken) {
+    console.log("No token found for WebSocket");
     return;
   }
 
   try {
 
-    ws = new WebSocket(`${WS_URL}?token=${token}`);
+    ws = new WebSocket(`${WS_URL}?token=${authToken}`);
 
     ws.onopen = () => {
-      setWSState(true);
       console.log("WS connected");
+      setWSState(true);
     };
 
     ws.onclose = () => {
+      console.log("WS disconnected");
       setWSState(false);
-      console.log("WS reconnecting...");
       setTimeout(connectWS, 4000);
     };
 
-    ws.onmessage = ({ data }) => {
+  ws.onmessage = ({ data }) => {
 
-      const msg = JSON.parse(data);
+  console.log("WS MESSAGE:", data);
 
-      if (msg.type === 'new_order') {
+  const msg = JSON.parse(data);
 
-        addAlert(
-          `🔔 New order #${msg.orderId}`,
-          'blue',
-          `Amount: ₹${msg.amount || '—'}`
-        );
+  if (msg.type === "new_order") {
 
-        showToast(`New order: #${msg.orderId}`, '');
+    const order = {
+      orderId: msg.orderId,
 
-        fetchOrders();
-      }
+      customer: {
+        name: "Walk-in Customer",
+        phone: "—"
+      },
 
-      if (msg.type === 'order_updated') {
-        fetchOrders();
-      }
+      items: [
+        { name: "Order Item", quantity: 1 }
+      ],
 
+      totalAmount: msg.amount,
+
+      status: "paid",
+
+      timeline: {
+        orderedAt: new Date()
+      },
+
+      payment: {
+        method: "phonepe"
+      },
+
+      note: ""
     };
 
-  } catch (err) {
+    console.log("New order received:", order);
 
-    console.error("WS error", err);
+    liveOrders.unshift(order);
+
+    addAlert(
+      `🔔 New order #${order.orderId}`,
+      "blue",
+      `Amount: ₹${order.totalAmount}`
+    );
+
+    showToast(`New order: #${order.orderId}`, "");
+
+    renderAllOrders();
+    buildOrderStats();
+  }
+
+  if (msg.type === "order_updated") fetchOrders();
+};
+
+  } catch (err) {
+    console.log("WS error", err);
     setWSState(false);
     setTimeout(connectWS, 4000);
-
   }
 }
 
@@ -841,7 +870,7 @@ async function fetchOrders() {
 
 function renderAllOrders() {
   const grp = {
-    new:   liveOrders.filter(o => o.status === 'paid'),
+    new: liveOrders.filter(o => !o.status || o.status === 'paid' || o.status === 'pending'),
     prep:  liveOrders.filter(o => o.status === 'under_preparation'),
     ready: liveOrders.filter(o => o.status === 'ready'),
   };
@@ -871,10 +900,14 @@ function renderAllOrders() {
 }
 
 function renderOrderCard(o, action, btnLabel, btnClass) {
-  const mins = Math.round((Date.now() - new Date(o.timeline.orderedAt)) / 60000);
+  // const mins = Math.round((Date.now() - new Date(o.timeline.orderedAt)) / 60000);
+  const mins = Math.round(
+  (Date.now() - new Date(o?.timeline?.orderedAt || Date.now())) / 60000
+);
   const elapsedClass = mins > 25 ? 'danger' : mins > 15 ? 'warn' : '';
   const isUrgent = mins > 25 && action !== 'complete';
-  const items = o.items.map(i => `${i.name} ×${i.quantity}`).join(', ');
+  // const items = o.items.map(i => `${i.name} ×${i.quantity}`).join(', ');
+  const items = (o.items || []).map(i => `${i.name} ×${i.quantity}`).join(', ');
   return `
   <div class="oc status-${action==='start_prep'?'new':action==='ready'?'prep':'ready'} ${isUrgent?'urgent':''}">
     <div class="oc-head">

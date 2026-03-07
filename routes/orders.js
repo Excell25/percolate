@@ -38,10 +38,32 @@ console.log("ORDER CREATED:", created.orderId);
 // 🔔 broadcast
 if (global.broadcastToStaff) {
   console.log("Sending WS event to staff...");
-  global.broadcastToStaff({
+   global.broadcastToStaff({
     type: "new_order",
-    orderId: created.orderId,
-    amount: created.totalAmount
+    order: {
+      orderId: created.orderId,
+
+      customer: {
+        name: created.customer?.name,
+        phone: created.customer?.phone
+      },
+
+      items: created.items,
+
+      totalAmount: created.totalAmount,
+
+      status: created.status || "paid",
+
+      timeline: {
+        orderedAt: created.timeline?.orderedAt || new Date()
+      },
+
+      payment: {
+        method: created.payment?.method || "phonepe"
+      },
+
+      note: created.note || ""
+    }
   });
 }
     return res.json({ 
