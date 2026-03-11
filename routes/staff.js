@@ -5,20 +5,49 @@ const axios = require('axios');
 const { Staff, Order } = require('../models');
 
 // ── WhatsApp Notification Helper ──────────────────────────────
+// async function sendWhatsAppNotification(to, message) {
+//   try {
+//     const url = `https://graph.facebook.com/v18.0/${process.env.WHATSAPP_PHONE_ID}/messages`;
+//     await axios.post(url, {
+//       messaging_product: 'whatsapp',
+//       to,
+//       type: 'text',
+//       text: { body: message },
+//     }, {
+//       headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}` },
+//     });
+//     console.log(`✅ WhatsApp notification sent to ${to}`);
+//   } catch (err) {
+//     console.error('❌ Failed to send WhatsApp notification:', err.message);
+//   }
+// }
 async function sendWhatsAppNotification(to, message) {
   try {
+
+    const phone = to.replace(/\D/g, '');
+
     const url = `https://graph.facebook.com/v18.0/${process.env.WHATSAPP_PHONE_ID}/messages`;
-    await axios.post(url, {
-      messaging_product: 'whatsapp',
-      to,
-      type: 'text',
-      text: { body: message },
-    }, {
-      headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}` },
-    });
-    console.log(`✅ WhatsApp notification sent to ${to}`);
+
+    await axios.post(
+      url,
+      {
+        messaging_product: "whatsapp",
+        to: phone,
+        type: "text",
+        text: { body: message }
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`,
+          "Content-Type": "application/json"
+        }
+      }
+    );
+
+    console.log("✅ WhatsApp sent");
+
   } catch (err) {
-    console.error('❌ Failed to send WhatsApp notification:', err.message);
+    console.error("❌ WhatsApp error:", err.response?.data || err.message);
   }
 }
 
