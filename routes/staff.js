@@ -24,7 +24,11 @@ const { Staff, Order } = require('../models');
 async function sendWhatsAppNotification(to, message) {
   try {
 
-    const phone = to.replace(/\D/g, '');
+    let phone = to.replace(/\D/g, '');
+
+    if (phone.length === 10) {
+      phone = "91" + phone;
+    }
 
     const url = `https://graph.facebook.com/v18.0/${process.env.WHATSAPP_PHONE_ID}/messages`;
 
@@ -44,7 +48,7 @@ async function sendWhatsAppNotification(to, message) {
       }
     );
 
-    console.log("✅ WhatsApp sent");
+    console.log(`✅ WhatsApp notification sent to ${phone}`);
 
   } catch (err) {
     console.error("❌ WhatsApp error:", err.response?.data || err.message);
