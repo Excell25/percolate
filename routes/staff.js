@@ -1,7 +1,26 @@
 const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
-const { Staff } = require('../models');
+const axios = require('axios');
+const { Staff, Order } = require('../models');
+
+// ── WhatsApp Notification Helper ──────────────────────────────
+async function sendWhatsAppNotification(to, message) {
+  try {
+    const url = `https://graph.facebook.com/v18.0/${process.env.WHATSAPP_PHONE_ID}/messages`;
+    await axios.post(url, {
+      messaging_product: 'whatsapp',
+      to,
+      type: 'text',
+      text: { body: message },
+    }, {
+      headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}` },
+    });
+    console.log(`✅ WhatsApp notification sent to ${to}`);
+  } catch (err) {
+    console.error('❌ Failed to send WhatsApp notification:', err.message);
+  }
+}
 
 // Simple auth middleware attached to router as property
 function authMiddleware(req, res, next) {
@@ -44,7 +63,6 @@ router.post('/login', async (req, res) => {
 // GET /api/staff/orders - fetch all active orders
 router.get('/orders', authMiddleware, async (req, res) => {
   try {
-    const { Order } = require('../models');
     if (!Order) return res.json([]);
     
     // Get orders that are not completed or cancelled
@@ -59,12 +77,11 @@ router.get('/orders', authMiddleware, async (req, res) => {
   }
 });
 
-// PATCH /api/staff/orders/:orderId/status - update order status
+// PATCH /api/staff/orders/:orderId/status - update order status + send WhatsApp
 router.patch('/orders/:orderId/status', authMiddleware, async (req, res) => {
   try {
     const { orderId } = req.params;
     const { action } = req.body;
-    const { Order } = require('../models');
     
     if (!Order) return res.status(500).json({ error: 'Database not configured' });
     
@@ -99,6 +116,34 @@ router.patch('/orders/:orderId/status', authMiddleware, async (req, res) => {
         status: newStatus,
         timestamp: new Date()
       });
+    }
+    
+    // 🔔 Send WhatsApp notification to customer
+    const customerPhone = order.customer?.phone;
+    if (customerPhone) {
+      let notificationMessage = '';
+      
+      if (action === 'start_prep') {
+        notificationMessage = 
+          `🔄 Order #${orderId.split('-').pop()} is now being prepared!\n\n` +
+          `We're starting work on your order. You'll get another update when it's ready.\n\n` +
+          `☕ The Percolate Cafe`;
+      } else if (action === 'ready') {
+        notificationMessage = 
+          `✅ Order #${orderId.split('-').pop()} is ready for pickup!\n\n` +
+          `Your delicious order is waiting for you at the counter.\n\n` +
+          `📍 District Court Metro Station, Concourse Level\n` +
+          `☕ The Percolate Cafe`;
+      } else if (action === 'complete') {
+        notificationMessage = 
+          `🎉 Thank you for your order #${orderId.split('-').pop()}!\n\n` +
+          `We hope you enjoyed The Percolate Cafe ☕\n` +
+          `See you soon!`;
+      }
+      
+      if (notificationMessage) {
+        await sendWhatsAppNotification(customerPhone, notificationMessage);
+      }
     }
     
     return res.json({ success: true, order, message: `Order updated to ${newStatus}` });
